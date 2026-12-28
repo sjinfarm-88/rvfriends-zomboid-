@@ -33,6 +33,18 @@ static class Files
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
+    public static bool TrySwapIn(string path, string text)
+    {
+        try
+        {
+            Write(path + ".new", text);
+            if (File.Exists(path)) File.Replace(path + ".new", path, null);
+            else File.Move(path + ".new", path);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     public static void TryDelete(params string[] paths)
     {
         foreach (var path in paths)

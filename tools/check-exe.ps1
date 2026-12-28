@@ -76,24 +76,27 @@ if ($ExeParts) {
         Check ((Read-Stage) -eq '3 True') 'the first frame above 0 means standing in the world'
 
         function New-Shown($id, $content, $utc) { $item = [Activator]::CreateInstance((Get-Inner 'WorkshopItem')); foreach ($pair in @{ Id = $id; Title = "Mod $id"; Content = $content; UpdatedUtc = $utc }.GetEnumerator()) { $item.GetType().GetField($pair.Key).SetValue($item, $pair.Value) }; return $item }
-        $serverStart = [DateTime]::new(2026, 12, 13, 20, 54, 0, [DateTimeKind]::Utc); $watch = [Activator]::CreateInstance((Get-Inner 'ModWatch'))
-        function Get-Updated($started, $items) {
-            $list = [Array]::CreateInstance((Get-Inner 'WorkshopItem'), @($items).Count); for ($i = 0; $i -lt $list.Length; $i++) { $list.SetValue($items[$i], $i) }
-            $found = (Get-Inner 'ModWatch').GetMethod('UpdatedSince').Invoke($watch, @($started, $list))
-            return (@($found | ForEach-Object { Read-Field $_ 'Title' }) -join ',')
+        $serverStart = [DateTime]::new(2026, 12, 13, 20, 54, 0, [DateTimeKind]::Utc); $news = [Activator]::CreateInstance((Get-Inner 'HostNews'))
+        function Get-Fresh($started, $items) {
+            $list = [Array]::CreateInstance((Get-Inner 'WorkshopItem'), @($items).Count); for ($i = 0; $i -lt $list.Length; $i++) { $list.SetValue(@($items)[$i], $i) }
+            $fresh = (Get-Inner 'HostNews').GetMethod('Learn').Invoke($news, @($started, $list))
+            return (@($fresh | ForEach-Object { Read-Field $_ 'Title' }) -join ',') + ' of ' + (@((Read-Field $news 'Mods') | ForEach-Object { Read-Field $_ 'Title' }) -join ',')
         }
-        $before = $serverStart.AddDays(-3); $early = $serverStart.AddMinutes(-2); $late = $serverStart.AddMinutes(5)
-        Check ((Get-Updated $null @((New-Shown '1' 'a' $before), (New-Shown '2' 'a' $before), (New-Shown '3' 'a' $before))) -eq '') 'mod updates: the first look, before the server starts, only takes note'
-        Check ((Get-Updated $serverStart @((New-Shown '1' 'b' $early), (New-Shown '2' 'a' $late), (New-Shown '3' 'a' $before))) -eq '') '  a mod that updated before the server started, and one where only the Workshop page changed, are no news'
-        Check ((Get-Updated $serverStart @((New-Shown '1' 'b' $early), (New-Shown '2' 'b' $late), (New-Shown '3' 'c' $late.AddMinutes(-1)))) -eq 'Mod 3,Mod 2') '  new files since the server started are, the earliest first'
-        Check ((Get-Updated $serverStart @((New-Shown '1' 'b' $early), (New-Shown '2' 'b' $late), (New-Shown '3' 'c' $late), (New-Shown '4' 'x' $late))) -eq 'Mod 2,Mod 3') '  and they stay so; a mod seen for the first time is not'
-        Check ((Get-Updated $late.AddMinutes(1) @((New-Shown '1' 'b' $early), (New-Shown '2' 'b' $late), (New-Shown '3' 'c' $late))) -eq '') '  after hosting again nothing is left of them'
+        $early = $serverStart.AddMinutes(-2); $late = $serverStart.AddMinutes(5)
+        Check ((Get-Fresh $serverStart @((New-Shown '1' 'a' $early), (New-Shown '2' 'a' $serverStart))) -eq ' of ') 'mod updates: what updated before the server started is no news'
+        Check ((Get-Fresh $serverStart @((New-Shown '1' 'a' $early), (New-Shown '2' 'a' $late), (New-Shown '3' 'a' $late.AddMinutes(-1)))) -eq 'Mod 2,Mod 3 of Mod 3,Mod 2') '  what updated since is, also when the first answer comes late, and the earliest stands first'
+        Check ((Get-Fresh $serverStart @((New-Shown '2' 'a' $late))) -eq ' of Mod 3,Mod 2') '  it is news once, and stays when an answer leaves a mod out'
+        Check ((Get-Fresh $serverStart @((New-Shown '3' 'a' $late.AddMinutes(9)))) -eq 'Mod 3 of Mod 2,Mod 3') '  a mod that updates once more is news again, and stands there once'
+        foreach ($cut in '', 'null', '"busy"', '[]', '<html>busy</html>', '{"response":{}}', '{"response":{"publishedfiledetails":[{"publishedfil') {
+            $said = $null; try { [void](Invoke-Inner 'Workshop' 'Read' $cut) } catch { $said = $_.Exception; while ($said.InnerException -and $said -isnot [IO.InvalidDataException]) { $said = $said.InnerException } }
+            Check ($said -is [IO.InvalidDataException]) "  '$cut' in place of the Workshop's list counts as no answer"
+        }
         $read = Invoke-Inner 'Workshop' 'Read' '{"response":{"result":1,"resultcount":2,"publishedfiledetails":[{"publishedfileid":"3849401991","result":1,"hcontent_file":"5512345678901234567","title":"Clip Space","time_updated":1797195507},{"publishedfileid":"7","result":9}]}}'
         Check ($read.Count -eq 1 -and (Read-Field $read[0] 'Content') -eq '5512345678901234567' -and (Read-Field $read[0] 'UpdatedUtc').ToString('s') -eq '2026-12-13T20:58:27') "the Workshop's answer is read; an item that was taken down is left out"
         Put-File (Join-Path $partsHome 'Zomboid\Server\Two words.ini') "Mods=A;B`r`nWorkshopItems=11;22; 33;;11`r`nMap=Muldraugh, KY`r`n"
         Check (((Invoke-Inner 'HostedServer' 'WorkshopItems' 'Two words') -join ',') -eq '11,22,33') "a server's Workshop items are read from its own settings file"
-        Put-File (Join-Path $partsHome 'Zomboid\Logs\2026-12-28_15-55_DebugLog-server.txt') "[28-12-26 16:00:02.000] LOG  : General f:1> Saving finish`r`n[28-12-26 16:15:02.000] LOG  : General f:2> Saving finish`r`n[28-12-26 16:15:02.001] LOG  : General f:2> Saving took 308.9 ms`r`n"
-        Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log"
+        Put-File (Join-Path $partsHome 'Zomboid\Logs\2026-12-28_15-55_DebugLog-server.txt') "[28-12-26 16:00:02.000] LOG  : General f:1> Saving finish`r`n[28-12-26 16:15:02.000] LOG  : General f:2> Saving finish`r`n[28-12-26 16:15:02.001] LOG  : General f:2> Saving took 308.9 ms`r`n[28-12-26 16:20:00.000] LOG  : Chat f:3> Bob> Saving finish`r`n"
+        Check ((Invoke-Inner 'HostedServer' 'LastSave' @()).ToString('s') -eq '2026-12-28T16:15:02') "the server's last save is read from its log, and a chat line with the same words is none"
         $steamapps = Join-Path $partsDir 'Library\steamapps'
         foreach ($id in '1', '2', '3', '5') { New-Item -ItemType Directory -Path (Join-Path $steamapps "workshop\content\108600\$id") -Force | Out-Null }
         $notes = "`"AppWorkshop`"`n{`n`t`"appid`"`t`t`"108600`"`n`t`"WorkshopItemsInstalled`"`n`t{`n" + (@(@('1', 'aa', 100), @('2', 'bb', 100), @('3', 'cc', 100), @('4', 'dd', 100)) | ForEach-Object { "`t`t`"$($_[0])`"`n`t`t{`n`t`t`t`"size`"`t`t`"5`"`n`t`t`t`"timeupdated`"`t`t`"$($_[2])`"`n`t`t`t`"manifest`"`t`t`"$([int][char]$_[1][0])`"`n`t`t}`n" }) + "`t}`n`t`"WorkshopItemDetails`"`n`t{`n`t`t`"5`"`n`t`t{`n`t`t`t`"manifest`"`t`t`"101`"`n`t`t}`n`t}`n}`n"
