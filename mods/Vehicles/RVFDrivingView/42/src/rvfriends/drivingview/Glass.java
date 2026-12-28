@@ -4,6 +4,7 @@ import java.nio.FloatBuffer;
 import java.util.List;
 import java.util.Map;
 
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
@@ -20,7 +21,8 @@ import viewpoint.render.RVFTowedShape;
 final class Glass {
     static final int MARK = 1 << 20;
 
-    private static final float LINES_IT_WAS_DRAWN_FOR = 1440f, BRIGHTER = 0.45f, LIFTED = 0.055f;
+    private static final int ANY_MODEL = ~0, SMALL_WIDTH = 160, SMALL_HEIGHT = 90;
+    private static final float LINES_IT_WAS_DRAWN_FOR = 1440f, BRIGHTER = 0.45f, LIFTED = 0.055f, UNSEEN = 0f;
     private static final float[] FAR_SIDE = {1f};
 
     private static final FloatBuffer sides = BufferUtils.createFloatBuffer(9);
@@ -30,24 +32,38 @@ final class Glass {
 
     static void draw(FrameContext frame) {
         float strength = Settings.GLASS.get();
-        if (strength == 0f || !RVFTowedShape.isInPicture(MARK)) {
+        if (strength != UNSEEN && layOver == null) getReady(frame);
+        if (strength == UNSEEN || !RVFTowedShape.isInPicture(MARK)) {
             Trace.noGlass();
             return;
         }
         long begun = System.nanoTime();
         Box body = TowedBody.box(MARK);
-        if (body != null) drawOver(frame, body, strength);
+        int[] place = RVFTowedShape.place(frame);
+        boolean minimized = place[2] == 0 || place[3] == 0;
+        if (body != null && !minimized) drawOver(frame, MARK, body, place[2], place[3], strength);
         Trace.glass(body, System.nanoTime() - begun);
     }
 
-    private static void drawOver(FrameContext frame, Box body, float strength) {
+    /** Forced by the graphics card: what it draws for the first time holds the picture, this glass for 147 ms on an RTX
+     *  5090. The world's first picture may wait that long, one in the middle of a drive may not. */
+    private static void getReady(FrameContext frame) {
+        long begun = System.nanoTime();
+        makePrograms();
+        Box.Builder anyBox = new Box.Builder();
+        anyBox.clear(0);
+        anyBox.add(new Matrix4f(), new Vector3f(-1f), new Vector3f(1f));
+        drawOver(frame, ANY_MODEL, anyBox.build(), SMALL_WIDTH, SMALL_HEIGHT, UNSEEN);
+        Trace.glassReady(System.nanoTime() - begun);
+    }
+
+    private static void drawOver(FrameContext frame, int mark, Box body, int width, int height, float strength) {
         try {
-            int[] place = RVFTowedShape.place(frame);
-            fit(place[2], place[3]);
-            drawFarthestWalls(frame);
+            fit(width, height);
+            drawFarthestWalls(frame, mark);
             findTheirFacings(frame);
             drawGlass(frame, body);
-            layOver(frame, place, strength);
+            layOver(frame, strength);
         } finally {
             giveBack(frame);
         }
@@ -55,13 +71,13 @@ final class Glass {
 
     /** Forced by Viewpoint: its model pass keeps the smallest depth, which is the farthest wall once near and far trade
      *  places. */
-    private static void drawFarthestWalls(FrameContext frame) {
+    private static void drawFarthestWalls(FrameContext frame, int mark) {
         GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, farthestTarget);
         GL11.glViewport(0, 0, wide, high);
         Gl.resetState();
         GL30.glClearBufferfv(GL11.GL_DEPTH, 0, FAR_SIDE);
         GL11.glDepthRange(1.0, 0.0);
-        RVFTowedShape.draw(frame, MARK);
+        RVFTowedShape.draw(frame, mark);
         Gl.resetState();
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDepthMask(false);
@@ -89,7 +105,8 @@ final class Glass {
         Gl.screenTriangle();
     }
 
-    private static void layOver(FrameContext frame, int[] place, float strength) {
+    private static void layOver(FrameContext frame, float strength) {
+        int[] place = RVFTowedShape.place(frame);
         RVFTowedShape.bindPicture(frame);
         Gl.bind(Gl.UNIT_ADDON_0, pane);
         layOver.use();
@@ -145,16 +162,17 @@ final class Glass {
         up.negate();
     }
 
+    private static void makePrograms() {
+        facings = program("facings", GlassShaders.FACINGS);
+        facings.sampler("uFarthest", Gl.UNIT_ADDON_0);
+        glass = program("glass", GlassShaders.GLASS);
+        glass.sampler("uWalls", Gl.UNIT_ADDON_0);
+        glass.sampler("uScene", Gl.UNIT_ADDON_1);
+        layOver = program("glass over the picture", GlassShaders.LAY_OVER);
+        layOver.sampler("uGlass", Gl.UNIT_ADDON_0);
+    }
+
     private static void fit(int width, int height) {
-        if (layOver == null) {
-            facings = program("facings", GlassShaders.FACINGS);
-            facings.sampler("uFarthest", Gl.UNIT_ADDON_0);
-            glass = program("glass", GlassShaders.GLASS);
-            glass.sampler("uWalls", Gl.UNIT_ADDON_0);
-            glass.sampler("uScene", Gl.UNIT_ADDON_1);
-            layOver = program("glass over the picture", GlassShaders.LAY_OVER);
-            layOver.sampler("uGlass", Gl.UNIT_ADDON_0);
-        }
         if (width == wide && height == high) return;
         GL30.glDeleteFramebuffers(new int[] {farthestTarget, wallsTarget, paneTarget});
         GL11.glDeleteTextures(new int[] {farthest, walls, pane});

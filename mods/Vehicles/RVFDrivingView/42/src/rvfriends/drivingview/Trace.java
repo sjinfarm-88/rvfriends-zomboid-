@@ -40,7 +40,11 @@ final class Trace {
     }
 
     private static boolean glassTold;
-    private static long longestStep;
+    private static long longestStep, gettingReady;
+
+    static void glassReady(long took) {
+        gettingReady = took;
+    }
 
     static void noGlass() {
         glassTold = false;
@@ -52,7 +56,8 @@ final class Trace {
         longestStep = Math.max(longestStep, took);
         if (body == null) return;
         glassTold = true;
-        if (Settings.LOG.get()) DrivingView.say(String.format(Locale.ROOT, "faint glass round %s; its longest step held a frame for %.1f ms", body, longestStep / 1e6));
+        if (Settings.LOG.get()) DrivingView.say(String.format(Locale.ROOT, "faint glass round %s; its longest step held a frame for %.1f ms, "
+            + "getting ready ahead of time one for %.1f ms", body, longestStep / 1e6, gettingReady / 1e6));
     }
 
     private Trace() {}
