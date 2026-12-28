@@ -54,7 +54,7 @@ local function rows()
 end
 
 local function treeItems()
-    return { { icon = "goals", name = H.text("PointsShort", tostring(State.points())), note = H.text("LevelIs", tostring((H.levelFor(State.xp)))) },
+    return { { icon = "goals", name = H.count("PointsShort", State.points()), note = H.text("LevelIs", tostring((H.levelFor(State.xp)))) },
         { icon = "road", name = H.text("HabitShort", tostring(H.HABIT_POINTS)), note = H.text("HabitGift") }, { icon = "diamond", name = H.text("KeystonesShort", tostring(H.MAX_KEYSTONES)), note = H.text("KeystoneWhat") } }
 end
 
@@ -68,7 +68,7 @@ local function takeAction(perk)
 end
 
 local function resetAction()
-    if State.resetDays > 0 then return { text = H.text("ResetInShort", tostring(State.resetDays)) } end
+    if State.resetDays > 0 then return { text = H.count("ResetInShort", State.resetDays) } end
     local isSure = Page.sureAt and getTimestampMs() - Page.sureAt < SURE_MS
     local canReset = Tree.pointsSpent(State.ranks) > 0
     return { text = H.text(isSure and "ResetSureShort" or "ResetShort"), run = canReset and function()
@@ -147,7 +147,7 @@ local function drawCards(perks, title, empty)
 end
 
 local function model(panel, draw)
-    return { note = H.text("PointsShort", tostring(State.points())), rows = rows(), sideTitle = H.text("TheTree"), side = treeItems(), drawSide = drawPicked, actions = { takeAction(Page.selected), resetAction() }, draw = draw }
+    return { note = H.count("PointsShort", State.points()), rows = rows(), sideTitle = H.text("TheTree"), side = treeItems(), drawSide = drawPicked, actions = { takeAction(Page.selected), resetAction() }, draw = draw }
 end
 
 local function roads(panel)

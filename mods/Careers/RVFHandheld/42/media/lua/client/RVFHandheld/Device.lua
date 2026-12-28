@@ -11,8 +11,8 @@ local C = Glass.color
 if H.Device then return end
 
 local MODEL_MS, BOOT_MS, MOST_STEPS_BACK = 250, 900, 20
-local DARKEST, LIGHT_GAIN = 0.50, 0.75
-local NIGHT_FROM = 0.55
+local DARKEST, LIGHT_GAIN = 0.38, 0.95
+local LAMPS_ON, LAMPS_OFF, LAMPS_MS, LAMPS_DIM = 0.40, 0.46, 400, 0.25
 local BOX_H, FIELD_SIZE, BLINK_MS, OFF_SCREEN = 40, 25, 1000, -4000
 
 local Device = ISPanel:derive("RVFHandheldDevice")
@@ -61,6 +61,7 @@ local function go(self, page, tab)
 end
 
 function Device:showPage(page, tab)
+    self.isQuiet = false
     local last = self.steps[#self.steps]
     if (self.page ~= page or tab and self.tab ~= tab) and not (last and last.page == self.page and last.tab == self.tab) then
         self.steps[#self.steps + 1] = { page = self.page, tab = self.tab }
@@ -78,6 +79,7 @@ function Device:goBack()
         self:stale()
         return
     end
+    self.isQuiet = true
     local step = table.remove(self.steps)
     if step then go(self, step.page, step.tab) else go(self, "home") end
 end
@@ -99,6 +101,7 @@ function Device:addControls()
     box:instantiate()
     box.onTextChange = function() if self.asking and self.asking.onChange then self.asking.onChange(box:getInternalText() or "") end end
     box.onCommandEntered = function() self:enterText() end
+    box.onOtherKey = function(_, key) if key == Keyboard.KEY_ESCAPE then box:unfocus() end end
     self.box = box
     self.map, self.portrait = H.MapPage.newView(), H.Portrait.new(self.player)
     for _, control in ipairs({ self.map, self.portrait, box }) do
@@ -112,12 +115,13 @@ function Device:ask(ask, x, y, w)
     local box = self.box
     if not box then return end
     self.isAsking = true
-    if not self.asking or self.asking.id ~= ask.id then
+    local isNew = not self.asking or self.asking.id ~= ask.id
+    if isNew then
         box:setMaxTextLength(ask.most)
         box:setText(ask.text or self.drafts[ask.id] or "")
     end
     self.asking = ask
-    if self.wantsTyping then box:focus() end
+    if self.wantsTyping or isNew and not self.isQuiet then box:focus() end
     self.wantsTyping = nil
     self:drawField(x, y, w)
 end
@@ -140,6 +144,7 @@ function Device:enterText()
     local ask = self.asking
     if not ask or not ask.onEnter then return end
     local text = (self.box:getInternalText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    self.wantsTyping = true
     if text == "" then return end
     self.box:setText("")
     self.drafts[ask.id] = nil
@@ -155,7 +160,10 @@ end
 function Device:showControls()
     if not self.box then return end
     self.box:setVisible(self.isAsking == true)
-    if not self.isAsking then leaveField(self) end
+    if not self.isAsking then
+        leaveField(self)
+        self.wantsTyping = nil
+    end
     for _, control in ipairs({ self.map, self.portrait }) do control:setVisible(self.isPlaced[control] == true) end
     if not self.isPlaced[self.map] then self.map:letGo() end
 end
@@ -164,8 +172,12 @@ function Device:readLight()
     local square = self.player:getCurrentSquare()
     local light = square and H.clamp(square:getLightLevel(self.player:getPlayerNum()), 0, 1) or 1
     local how = Machine.now.glass
-    self.tint = how == "bright" and 1 or H.clamp(DARKEST + light * LIGHT_GAIN, DARKEST, 1)
-    self.night = Machine.isOn() and H.clamp((NIGHT_FROM - light) / NIGHT_FROM, 0, 1) or 0
+    local now, step = getTimestampMs(), 0
+    self.isLit = Machine.isOn() and how ~= "bright" and light < (self.isLit and LAMPS_OFF or LAMPS_ON)
+    if self.litAt then step = (now - self.litAt) / LAMPS_MS end
+    self.litAt = now
+    self.night = H.clamp((self.night or 0) + (self.isLit and step or -step), 0, 1)
+    self.tint = how == "bright" and 1 or H.clamp(DARKEST + light * LIGHT_GAIN, DARKEST, 1) * (1 - LAMPS_DIM * self.night)
 end
 
 function Device:viewModel()
@@ -376,6 +388,7 @@ function Device:onShow(args)
     if Machine.isOn() and not self.wasShown then self.bootAt = getTimestampMs() end
     self.wasShown = true
     self:showPage(args and args.page or self.page)
+    self.isQuiet = true
 end
 
 function Device:onHide()

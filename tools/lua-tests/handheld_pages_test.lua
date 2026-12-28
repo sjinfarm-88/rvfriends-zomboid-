@@ -122,6 +122,11 @@ click("SHOW MAP")
 G.same(window.page, "map", "a job leads to the map")
 local map = window.map
 G.check(map:getIsVisible(), "which shows")
+shows("Reading the roads", "a map without its roads yet says so")
+for _ = 1, 4000 do G.fire("OnTick") end
+G.check(#Way.mainRoads() > 0, "looking at the map is enough to get the main roads")
+S.draw(window)
+G.check(not S.drawnText():find("Reading the roads", 1, true), "and then the word is gone")
 click("GO THERE")
 job("a route to a job", 4)
 for _ = 1, 4000 do G.fire("OnTick") end

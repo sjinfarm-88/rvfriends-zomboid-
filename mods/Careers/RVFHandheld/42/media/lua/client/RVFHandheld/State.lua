@@ -23,6 +23,11 @@ function H.text(key, ...)
     return plainTexts[key]
 end
 
+function H.count(key, number, shown)
+    if number == 1 then return H.text(key .. "One") end
+    return H.text(key, shown or tostring(number))
+end
+
 function H.keyOf(perk)
     return (perk.id:gsub("-", "_"))
 end

@@ -61,7 +61,7 @@ local function drawPoints(panel, cx, cy, radius)
     Glass.arc(panel, cx, cy, radius, 0, 360 * math.min(1, into / need), 10, C.high)
     Glass.text(panel, "head", 52, tostring(level), cx, cy - 39, C.ink, "middle")
     local points = State.points()
-    Glass.text(panel, "head", 21, H.text("PointsShort", tostring(points)), cx, cy + radius + 4, points > 0 and C.high or C.sub, "middle")
+    Glass.text(panel, "head", 21, H.count("PointsShort", points), cx, cy + radius + 4, points > 0 and C.high or C.sub, "middle")
 end
 
 local DIAL_FROM, DIAL_STEP = -110, 44
@@ -113,7 +113,7 @@ local function drawMe(panel, x, y, w, h)
     Glass.rect(panel, x, y + h - 67, left, 67, C.high)
     local person = player:getDescriptor()
     Glass.text(panel, "head", 30, (person:getForename():sub(1, 1) .. ". " .. person:getSurname()):upper(), x + 14, y + h - 67, C.back, nil, left - 24)
-    Glass.text(panel, "body", 21, H.text("DaysAlive", tostring(Me.days(player))), x + 14, y + h - 29, C.back, nil, left - 24)
+    Glass.text(panel, "body", 21, H.count("DaysAlive", Me.days(player)), x + 14, y + h - 29, C.back, nil, left - 24)
     Glass.frame(panel, x, y, left, h, 3, C.high)
     local rx, rw = x + left + 24, w - left - 24
     drawPoints(panel, rx + 62, y + 62, 52)
@@ -136,8 +136,8 @@ local function standing(panel)
     local senders = {}
     for id, trust in pairs(Work.trust) do senders[#senders + 1] = { id = id, name = H.text("sender_" .. id), trust = trust } end
     table.sort(senders, function(a, b) return a.name < b.name end)
-    return { note = H.text("JobsDone", tostring(Work.done)), rows = { jobRow(panel), rigRow(panel), skyRow(panel), dangerRow(panel) }, sideTitle = H.text("YourName"),
-        side = { { icon = "trust", name = H.text("JobsDone", tostring(Work.done)) }, { icon = "danger", name = H.text("KillsShort", H.groupDigits(State.kills)) }, { icon = "cash", name = H.money(Work.cash), note = H.text("OnTheCard") } },
+    return { note = H.count("JobsDone", Work.done), rows = { jobRow(panel), rigRow(panel), skyRow(panel), dangerRow(panel) }, sideTitle = H.text("YourName"),
+        side = { { icon = "trust", name = H.count("JobsDone", Work.done) }, { icon = "danger", name = H.count("KillsShort", State.kills, H.groupDigits(State.kills)) }, { icon = "cash", name = H.money(Work.cash), note = H.text("OnTheCard") } },
         actions = { { text = H.text("SeeBoard"), run = function() panel:showPage("jobs") end } },
         draw = function(on, x, y, w, h)
             Glass.text(on, "head", 25, H.text("WhoTrusts"), x, y - 4, C.high)

@@ -4,7 +4,7 @@ require "RVFHandheld/Look"
 local H = RVFHandheld
 if H.Portrait then return end
 
-local ZOOM, DOWN = 11, -0.85
+local ZOOM, DOWN = 11, -0.72
 
 local Portrait = ISUI3DModel:derive("RVFHandheldPortrait")
 H.Portrait = Portrait

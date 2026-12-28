@@ -99,6 +99,41 @@ H.Bays.read()
 H.State.note("Same text")
 G.check(H.Bays.hasNews(), "the same news twice lights the lamp twice")
 
+H.Notes.list = {}
+S.pushKey(window, "notes")
+drawAgain(window)
+G.check(window.box.isTyping, "the NOTES key lets you type at once")
+window.box:onOtherKey(Keyboard.KEY_ESCAPE)
+G.check(not window.box.isTyping, "Esc lets go of the line")
+S.clickText(window, H.text("WriteIt"))
+drawAgain(window)
+G.check(window.box.isTyping, "WRITE IT on an empty line starts the typing")
+S.pushKey(window, "jobs")
+drawAgain(window)
+S.pushKey(window, "back")
+drawAgain(window)
+G.check(window.page == "notes" and not window.box.isTyping, "BACK shows the notes without taking the keyboard")
+H.Window.close()
+H.open("notes")
+drawAgain(window)
+G.check(not window.box.isTyping, "nor does opening the PDA")
+
+local function nightAfter(light, ms)
+    S.light = light
+    for _ = 1, 10 do
+        S.wait(ms / 10)
+        S.draw(window)
+    end
+    return window.night
+end
+G.same(nightAfter(0.32, 1000), 1, "moonlight turns the key lamps fully on")
+G.same(nightAfter(0.44, 1000), 1, "a little more light leaves them on")
+G.same(nightAfter(0.6, 1000), 0, "daylight turns them off")
+G.same(nightAfter(0.44, 1000), 0, "and dusk leaves them off")
+S.light = 1
+G.same(H.count("DaysAlive", 1), "1 DAY ALIVE", "one day is a day")
+G.same(H.count("DaysAlive", 2), "2 DAYS ALIVE", "two are days")
+
 window:showPage("map")
 drawAgain(window)
 window.map:onMouseDown(100, 100)

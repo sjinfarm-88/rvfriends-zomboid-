@@ -46,6 +46,10 @@ function Way.wantRoads()
     isAsked = true
 end
 
+function Way.isReading()
+    return Roads.state == "empty" or Roads.state == "building"
+end
+
 local function slice(step)
     local started = getTimestampMs()
     repeat

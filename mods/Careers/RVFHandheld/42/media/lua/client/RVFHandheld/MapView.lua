@@ -131,6 +131,7 @@ end
 function View:label(text, x, y, color)
     local size = LABEL * self.unit
     local width, height = Letters.width("body", size, text), Letters.height("body", size)
+    x = H.clamp(x, width / 2 + 5, math.max(width / 2 + 5, self.width - width / 2 - 5))
     Draw.rect(self, x - width / 2 - 5, y, width + 10, height, C.back, 0.82)
     Letters.draw(self, "body", size, text, x - width / 2, y, color)
 end
@@ -150,7 +151,7 @@ function View:drawTowns(pins)
         for _, spot in ipairs(spots) do
             if math.abs(spot.x - x) < reach and spot.y + wide > top and spot.y - wide < top + height then top = spot.y - wide - height - 2 end
         end
-        if self:isNear(x, y) then self:label(town.name, x, top, C.ink) end
+        if x > 0 and x < self.width and top > 0 and top + height < self.height then self:label(town.name, x, top, C.ink) end
     end
 end
 
@@ -180,6 +181,7 @@ function View:prerender()
 end
 
 function View:render()
+    Way.wantRoads()
     self:setStencilRect(0, 0, self.width, self.height)
     self:drawAtlas()
     self:drawWay()
@@ -187,6 +189,7 @@ function View:render()
     self:drawTowns(pins)
     for _, pin in ipairs(pins) do self:drawPin(pin) end
     self:drawMe()
+    if Way.isReading() then self:label(H.text("ReadingRoads"), self.width / 2, self.height - LABEL * 1.8 * self.unit, C.sub) end
     self:clearStencilRect()
 end
 

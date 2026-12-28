@@ -138,7 +138,7 @@ local function atlas(panel)
     local pins = Page.pins()
     local pin, side = selectedPin(pins), goalItems()
     if pin then side[2] = describe(pin) end
-    return { note = H.text("PlacesNear", tostring(#pins)), rows = rowsFor(pins), sideTitle = H.text("RouteTitle"), side = side, actions = actionsFor(panel, pin), draw = drawMap }
+    return { note = H.count("PlacesNear", #pins), rows = rowsFor(pins), sideTitle = H.text("RouteTitle"), side = side, actions = actionsFor(panel, pin), draw = drawMap }
 end
 
 local function signsUsed()
