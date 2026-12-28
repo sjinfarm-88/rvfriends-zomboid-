@@ -131,6 +131,7 @@ sealed partial class Flow
     async Task<bool> GetNewVersions()
     {
         modsAreOld = false;
+        shell.Open(Page.Home);
         await SetUp(false);
         return screens.IsReady;
     }
