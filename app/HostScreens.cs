@@ -89,7 +89,7 @@ sealed partial class Screens
     }
 
     public void HostDidNotSee(DateTime? lastSave) => ShowTrouble("hostnosave", "Your server's last save wasn't seen", "Look first", "The mods are up to date, but the server's log doesn't say that it saved when the game closed. " + (lastSave == null ? "No save is in its log at all." : $"The last one in it is from {HostWatch.Clock(lastSave.Value)}.") + " If you host now, the world goes on from there.",
-        () => new UIElement[] { Ui.Actions(Ui.Main("_Host now", flow.HostAgain), Ui.Plain("_Back", Ready)) });
+        () => new UIElement[] { Ui.Actions(Ui.Main("Host no_w", flow.HostAgain), Ui.Plain("_Back", Ready)) });
 
     static UIElement TestCard(HostTest test) => Ui.Card(test.Title,
         Ui.Text(test.What, 15),

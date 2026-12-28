@@ -74,7 +74,7 @@ sealed class Hosting
         return Ui.Warning(
             Ui.Heading("New friends can't join until you host again", 17),
             Ui.Text(mods + ". The friends who are inside can keep playing.", 15),
-            Ui.Actions(Ui.Main("Save and _restart", shell.Flow.SaveAndRestart), Ui.Plain("Not no_w", shell.Flow.NotNow)),
+            Ui.Actions(Ui.Main("Save _and restart", shell.Flow.SaveAndRestart), Ui.Plain("Not no_w", shell.Flow.NotNow)),
             Ui.Text("A restart disconnects everyone." + lastStart, 15));
     }
 
