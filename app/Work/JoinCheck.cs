@@ -35,7 +35,7 @@ sealed class JoinCheck
             Files.Log($"play: {check.Total - check.Wrong.Count} of {check.Total} mods are here and current" + (check.Wrong.Count == 0 ? "" : ": " + string.Join(", ", check.Wrong.Select(m => $"{m.Title} ({(m.IsMissing ? "missing" : "old")})"))));
             return check;
         }
-        catch (Exception e) when (Workshop.IsNoAnswer(e)) { Files.Log("play: the mods couldn't be compared: " + (e.InnerException ?? e).Message); return null; }
+        catch (Exception e) { Files.Log("play: the mods couldn't be compared, so the game starts without that: " + (e.InnerException ?? e)); return null; }
     }
 
     static List<string> Lines(string list) => Files.ReadTrimmed(Places.InSetup(list)).Split(new[] { ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()).ToList();
@@ -46,7 +46,7 @@ sealed class JoinCheck
         if (from < 0) return new();
         var to = steamsNotes.IndexOf("\"WorkshopItemDetails\"", from, StringComparison.Ordinal);
         var part = to < 0 ? steamsNotes.Substring(from) : steamsNotes.Substring(from, to - from);
-        return Regex.Matches(part, @"""(\d+)""\s*\{([^{}]*)\}").Cast<Match>().ToDictionary(m => m.Groups[1].Value, m =>
+        return Regex.Matches(part, @"""(\d+)""\s*\{([^{}]*)\}").Cast<Match>().GroupBy(m => m.Groups[1].Value).Select(same => same.Last()).ToDictionary(m => m.Groups[1].Value, m =>
         {
             string Value(string name) => Regex.Match(m.Groups[2].Value, $@"""{name}""\s+""(\d+)""").Groups[1].Value;
             return new WorkshopItem { Content = Value("manifest"), UpdatedUtc = Workshop.Time(Value("timeupdated")) };

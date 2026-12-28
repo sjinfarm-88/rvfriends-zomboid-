@@ -33,6 +33,10 @@ try {
     Stop-MarkedApps $hsMark
 
     $win = Start-HostExe
+    Check ((Press-Button $win.Handle 'Just open the game') -and (Take-LinkNote 30) -match $WANT_LINK_LIKE) 'Just open the game asks nothing about mods, because that friend may not want to join'
+    Stop-MarkedApps $hsMark
+
+    $win = Start-HostExe
     [void](Press-Button $win.Handle 'Play and join')
     $cant = Wait-AppWindow $hsMark "RV Friends - You can't join yet*" 40
     Check (Press-Button $cant.Handle 'Get them and play') 'Get them and play is pressed'
@@ -43,6 +47,13 @@ try {
     Check (Press-Button $win.Handle 'Play and join') 'with every mod here and current, Play and join is pressed'
     Check ((Take-LinkNote 30) -match $WANT_LINK_LIKE) 'and the game starts without a question'
     Stop-MarkedApps $hsMark
+
+    Put-File (Join-Path $hsBase 'app\mods\mods.json') '{"sections":[{"id":"Body","mods":[{"id":"RVFBody"'
+    $win = Start-HostExe
+    [void](Press-Button $win.Handle 'Play and join')
+    Check ((Take-LinkNote 40) -match $WANT_LINK_LIKE) 'with a list of our mods that was cut off, the comparison fails and the game starts all the same'
+    Stop-MarkedApps $hsMark
+
     Stop-Process -Id $jcServer.Id -Force
     Put-SteamNotes $jcNotes @{ '202' = '9202' }
     $win = Start-HostExe
