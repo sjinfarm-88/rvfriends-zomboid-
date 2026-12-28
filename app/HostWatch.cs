@@ -100,6 +100,7 @@ static class HostWatch
 
     static void ShowSign(Process game, List<UpdatedMod> mods)
     {
+        if (CornerSign.IsAppInFront) return;
         game.Refresh();
         if (Application.Current == null) Palette.Load(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }.Resources);
         SignFor(mods, Program.IsOpen).ShowOver(game.MainWindowHandle, SignStays);

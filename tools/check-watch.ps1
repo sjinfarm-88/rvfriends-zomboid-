@@ -28,7 +28,7 @@ function Start-StandInServer {
     Remove-Item -LiteralPath $wwServerStop -Force -ErrorAction SilentlyContinue
     Start-Process -FilePath (Join-Path $hsJre 'bin\java.exe') -ArgumentList "`"$wwJava`" `"$wwServerStop`" -coop -servername RVFriendsSPMP" -WindowStyle Hidden
 }
-function Wait-ServerGone { $until = (Get-Date).AddSeconds(30); while ((Get-Date) -lt $until -and (Get-WatchServers).Count -gt 0) { Start-Sleep -Milliseconds 300 }; return ((Get-WatchServers).Count -eq 0) }
+function Wait-ServerGone { $until = (Get-Date).AddSeconds(30); while ((Get-Date) -lt $until -and @(Get-WatchServers).Count -gt 0) { Start-Sleep -Milliseconds 300 }; return (@(Get-WatchServers).Count -eq 0) }
 function Get-WatchServers { return @(Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" | Where-Object { $_.CommandLine -like '*StandInServer.java*' }) }
 function Get-Watchers { return @(Get-MarkedApps $hsMark | Where-Object { $_.CommandLine -like '*-HostWatch*' }) }
 function Wait-Sign($seconds) {
@@ -55,7 +55,7 @@ try {
     if (-not $win.Seen) { throw 'the app did not open' }
     Check (Press-Button $win.Handle 'Play or host') 'mod updates: Play or host is pressed'
     [void](Wait-File $gameNote 60)
-    Check ((Wait-File $wwLog 30) -and (Get-Watchers).Count -eq 1) 'one watcher runs beside the game, and it asked the Workshop before the server started'
+    Check ((Wait-File $wwLog 30) -and @(Get-Watchers).Count -eq 1) 'one watcher runs beside the game, and it asked the Workshop before the server started'
     Set-Mod '101' 'Mod 101' '1012' 0
     Start-Sleep -Seconds 2
     Start-StandInServer
@@ -88,8 +88,11 @@ try {
     Check ($null -eq (Wait-Sign 0)) 'the sign went away by itself'
     Check ((Press-Button $win.Handle 'Not now') -and (Test-Unsaid $win.Handle $cantJoin)) 'Not now takes the card away'
     Check ((Wait-Questions 2 30) -and (Test-Unsaid $win.Handle $cantJoin) -and $null -eq (Wait-Sign 1)) 'and it stays away, with no second sign for the same mod'
+    (New-Object -ComObject WScript.Shell).AppActivate($win.ProcId) | Out-Null
     Set-Mod '101' 'Guns of Marz' '1013' 0
     Check ((Wait-Said $win.Handle '2 mods updated since you started' 30) -and (Wait-Said $win.Handle 'Clip Space at * Guns of Marz at *' 5)) 'one more mod: the card is back, with both'
+    Start-Sleep -Seconds 1
+    Check ($null -eq (Wait-Sign 2)) 'no sign lies over the card while the app is in front'
     Save-Screen 'exe-watch-2-card'
 
     Remove-Item -LiteralPath $gameNote -Force
@@ -97,12 +100,12 @@ try {
     Check (Wait-ServerGone) 'the game was asked to close as its window''s cross does, and its server saved and ended'
     Check ((Wait-File $wwSetupRan 30) -and (Wait-File $gameNote 90)) 'then the setup gets the new versions, and the game opens again'
     $after = Wait-AppWindow $hsMark $starting 30
-    Check ($after.Seen -and -not (Test-Path -LiteralPath $wwNews) -and (Get-Watchers).Count -eq 1) ('nothing is left of the old news, and one watcher runs beside the new game: ' + (Tell-Window $after))
+    Check ($after.Seen -and -not (Test-Path -LiteralPath $wwNews) -and @(Get-Watchers).Count -eq 1) ('nothing is left of the old news, and one watcher runs beside the new game: ' + (Tell-Window $after))
 
     Put-File $wwGameWindow "$wwServerLog`r`ndeaf"
     Stop-StandIn 'ProjectZomboid64' $hsGame
-    $until = (Get-Date).AddSeconds(20); while ((Get-Date) -lt $until -and (Get-Watchers).Count -gt 0) { Start-Sleep -Milliseconds 300 }
-    Check ((Get-Watchers).Count -eq 0) 'the watcher ends with its game'
+    $until = (Get-Date).AddSeconds(20); while ((Get-Date) -lt $until -and @(Get-Watchers).Count -gt 0) { Start-Sleep -Milliseconds 300 }
+    Check (@(Get-Watchers).Count -eq 0) 'the watcher ends with its game'
     Remove-Item -LiteralPath $gameNote -Force
     Put-File $wwServerLog ((Get-Date).AddMinutes(-9).ToString('[dd-MM-yy HH:mm:ss.fff]') + " LOG  : General      f:812 st:9,001> Saving finish`r`n")
     $home1 = Wait-AppWindow $hsMark 'RV Friends - Ready to play*' 30
@@ -124,7 +127,7 @@ try {
     $env:RVF_WATCH_SECONDS = '900'; $env:RVF_WORKSHOP = ''
     Put-File $hsIni ("WorkshopItems=" + (((Read-All (Join-Path $root 'installer\playset-items.txt')) -split '[;\r\n]+' | Where-Object { $_ -match '^\d+$' }) -join ';') + "`r`n")
     function Measure-Watcher($seconds) {
-        $proc = Get-Process -Id (Get-Watchers)[0].ProcessId; $cpu = $proc.TotalProcessorTime.TotalMilliseconds
+        $proc = Get-Process -Id @(Get-Watchers)[0].ProcessId; $cpu = $proc.TotalProcessorTime.TotalMilliseconds
         Start-Sleep -Seconds $seconds
         $proc.Refresh()
         return @{ Cpu = $proc.TotalProcessorTime.TotalMilliseconds - $cpu; Own = [math]::Round($proc.PrivateMemorySize64 / 1MB); Whole = [math]::Round($proc.WorkingSet64 / 1MB); All = $proc.TotalProcessorTime.TotalMilliseconds }
