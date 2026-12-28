@@ -21,7 +21,7 @@ sealed class Screen
     public TaskbarItemProgressState Taskbar = TaskbarItemProgressState.None;
 }
 
-enum Page { Home, Mods, News, Help, Settings, Hosting }
+enum Page { Home, Mods, News, Help, Settings, Hosting, World }
 
 sealed class Shell : Window
 {
@@ -33,6 +33,7 @@ sealed class Shell : Window
         (Page.Help, "Get he_lp", "M12 3l10 18H2zM12 10v5M12 18v.2"),
         (Page.Settings, "_Settings", "M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6"),
         (Page.Hosting, "H_osting", "M4 5h16v6H4zM4 13h16v6H4zM8 8h.2M8 16h.2"),
+        (Page.World, "Your worl_d", "M4 12a8 8 0 1 0 2.4-5.7L4 8.7M4 4v4.7h4.7M12 8v4.4l3 1.8"),
     };
 
     readonly Dictionary<Page, RadioButton> rail = new();
@@ -46,6 +47,7 @@ sealed class Shell : Window
     public readonly Flow Flow;
     public readonly Pages Pages;
     public readonly Hosting Hosting;
+    public readonly WorldPage World;
     public Page Page { get; private set; } = Page.Home;
     public bool ClosesForGood;
 
@@ -63,6 +65,7 @@ sealed class Shell : Window
         Flow = new Flow(this);
         Pages = new Pages(this);
         Hosting = new Hosting(this);
+        World = new WorldPage(this);
         BuildFrame();
         ApplyZoom();
         PreviewKeyDown += OnKey;
@@ -120,6 +123,7 @@ sealed class Shell : Window
     public void GoTo(Page page)
     {
         if (page == Page.Hosting) Flow.LookAtHosting();
+        if (page == Page.World) Flow.LookAtWorld();
         Open(page);
     }
 
@@ -128,7 +132,7 @@ sealed class Shell : Window
         var body = page == Page.Home ? home?.Body() : Pages.Build(page);
         if (body == null) return;
         Page = page;
-        rail[Page.Hosting].Visibility = Flow.IsHost ? Visibility.Visible : Visibility.Collapsed;
+        rail[Page.Hosting].Visibility = rail[Page.World].Visibility = Flow.IsHost ? Visibility.Visible : Visibility.Collapsed;
         switchingByCode = true;
         rail[page].IsChecked = true;
         switchingByCode = false;

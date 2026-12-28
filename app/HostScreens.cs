@@ -24,6 +24,7 @@ sealed partial class Screens
             good.AddRange(host.Running.Select(t => Ui.Point(Mark.Ok, "Recording: " + t, "It stops by itself when you quit the game.")));
         }
         good.AddRange(host.LeftOut.Select(t => Ui.Point(Mark.Look, "Left out this time: " + t, "It couldn't be made ready, so the game started without it.")));
+        if (host.WorldTrouble != "") good.Add(Ui.Point(Mark.Look, "Your world wasn't copied before this game", host.WorldTrouble));
         if (host.ReaderTrouble != "") good.Add(Ui.Point(Mark.Look, "If the Host screen stops at \"Downloaded X of Y\", press Abort there and host again", "The part that keeps your server from getting stuck there couldn't be used this time."));
         return good.Count == 0 ? null : Ui.Card("With this game", Ui.Columns(2, good.ToArray()));
     }
@@ -84,7 +85,7 @@ sealed partial class Screens
                     Ui.Point(Mark.DotNow, "The game closes and your server saves", strong: true).NamedAs("The game closes and your server saves, now"),
                     Ui.Point(Mark.Dot, "The mods get their new versions", colour: "Muted").NamedAs("The mods get their new versions, waiting"),
                     Ui.Point(Mark.Dot, "The game opens again, ready for hosting", colour: "Muted").NamedAs("The game opens again, ready for hosting, waiting")),
-                Ui.Actions(Ui.Plain("_Don't open it again", flow.CancelHosting))),
+                Ui.Actions(Ui.Plain("Don't open it a_gain", flow.CancelHosting))),
         });
     }
 
@@ -118,6 +119,15 @@ sealed partial class Screens
                 shell.ShowAlone(CornerSign.Plate(HostWatch.SignTitle(HostNews.Read(DemoHost.News).Mods.Take(1).ToList()), HostWatch.SignText, HostWatch.SignEnd(true)));
                 break;
             case "hostloader": HostNeedsLoader(); break;
+            case "hostworld":
+                Ready();
+                shell.World.View = DemoHost.World;
+                shell.Open(RVFriends.Page.World);
+                break;
+            case "hostgoback": AskToGoBack(DemoHost.World.Copies[4], DemoHost.World); break;
+            case "hostgoesback": GoingBack(DemoHost.World.Copies[4]); break;
+            case "hostwentback": WentBack(DemoHost.World.Copies[4], DemoHost.World.Copies[0]); break;
+            case "hostkeptworld": DidNotGoBack("Drive C:\\ has only 41 MB free."); break;
             default:
                 Ready();
                 shell.Open(RVFriends.Page.Hosting);

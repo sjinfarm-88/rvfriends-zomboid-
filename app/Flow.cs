@@ -64,6 +64,7 @@ sealed partial class Flow
     {
         await WaitForEarlierRun();
         LookForNewsNowAndThen();
+        if (IsHost) _ = Task.Run(HostWorld.TakeOver);
         if (IsHost && HostNews.Now() != null) { screens.GameRunsAlready(); LookForNews(); return; }
         screens.Checking();
         if (Places.IsAtHome && await SelfUpdate.Run(screens.UpdatingApp)) { shell.CloseForGood(); return; }
@@ -99,6 +100,7 @@ sealed partial class Flow
 
     async Task Update(string newest)
     {
+        if (IsHost) await Task.Run(() => HostWorld.Keep("Before update " + newest));
         var news = new List<Change>();
         try { news = Versions.ReadChanges(await Web.Text(Places.RawUrl + "/CHANGES.txt", VersionSeconds), Versions.Local); }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or OperationCanceledException or IOException) { Files.Log("check: no change notes came: " + e.Message); }

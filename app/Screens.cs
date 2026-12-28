@@ -271,7 +271,7 @@ sealed partial class Screens
     IEnumerable<UIElement> StageRows()
     {
         var loading = stage == StartStage.LoadingMods && modsLoaded > 0 ? $"Loading mods: {Math.Min(modsLoaded, ModCount)} of {ModCount}" : $"Loading {ModCount} mods";
-        string[] names = { "Checking for changes", "Opening the game", loading, hosting ? "Main menu, then your server and the world" : "Main menu, then the server and the world", "In the world" };
+        string[] names = { hosting ? "Checking for changes and copying your world" : "Checking for changes", "Opening the game", loading, hosting ? "Main menu, then your server and the world" : "Main menu, then the server and the world", "In the world" };
         return names.Select((name, i) => i < (int)stage || stage == StartStage.InTheWorld
             ? Ui.Point(Mark.DotDone, name).NamedAs(name + ", done")
             : i == (int)stage ? Ui.Point(Mark.DotNow, name, strong: true).NamedAs(name + ", now") : Ui.Point(Mark.Dot, name, colour: "Muted").NamedAs(name + ", waiting"));

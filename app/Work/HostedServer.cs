@@ -5,7 +5,7 @@ namespace RVFriends.Work;
 
 sealed class HostedServer
 {
-    const string UsualName = "RVFriendsSPMP";
+    public const string UsualName = "RVFriendsSPMP";
     const int NewestLogBytes = 2 << 20;
     static readonly Regex Saved = new(@"^\[(\d\d-\d\d-\d\d \d\d:\d\d:\d\d)[^\n]*> Saving finish", RegexOptions.Multiline | RegexOptions.Compiled);
 
