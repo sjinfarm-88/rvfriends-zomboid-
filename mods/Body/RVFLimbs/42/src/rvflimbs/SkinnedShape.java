@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class SkinnedShape {
+    private static final String[] FROM_THE_TRUNK_OUT = {"Spine", "Pelvis", "Neck", "Clavicle", "Thigh", "UpperArm", "Calf", "Forearm", "Foot", "Hand"};
     public final float[] points;
     public final float[] uv;
     public final int[] triangles;
@@ -61,6 +62,8 @@ public final class SkinnedShape {
             double[] back = inverse(other.toBone[j]);
             if (back != null) way[i] = times(back, toBone[i]);
         }
+        double[] ofTrunk = nearestTheTrunk(way);
+        for (int i = 0; i < way.length; i++) if (way[i] == null) way[i] = ofTrunk;
         double[] out = new double[points.length];
         for (int v = 0; v < points.length / 3; v++) {
             double x = points[v * 3], y = points[v * 3 + 1], z = points[v * 3 + 2], sum = 0;
@@ -75,6 +78,42 @@ public final class SkinnedShape {
             for (int r = 0; r < 3; r++) out[v * 3 + r] = sum > 0 ? out[v * 3 + r] / sum : Double.NaN;
         }
         return out;
+    }
+
+    private double[] nearestTheTrunk(double[][] way) {
+        for (String part : FROM_THE_TRUNK_OUT) {
+            for (int i = 0; i < way.length; i++) if (way[i] != null && names[i].contains(part)) return way[i];
+        }
+        return null;
+    }
+
+    double[][] ways(Map<String, double[]> ofBones) {
+        double[][] ways = new double[names.length][];
+        for (int i = 0; i < ways.length; i++) ways[i] = names[i] == null ? null : ofBones.get(names[i]);
+        return ways;
+    }
+
+    double[] moved(double[] from, Map<String, double[]> ofBones) {
+        double[][] ways = ways(ofBones);
+        double[] to = new double[from.length];
+        for (int v = 0; v < from.length / 3; v++) {
+            double[] m = mixed(weights, bones, v * 4, ways);
+            for (int r = 0; r < 3; r++) to[v * 3 + r] = m[r * 4] * from[v * 3] + m[r * 4 + 1] * from[v * 3 + 1] + m[r * 4 + 2] * from[v * 3 + 2] + m[r * 4 + 3];
+        }
+        return to;
+    }
+
+    static double[] mixed(float[] weights, int[] bones, int at, double[][] ways) {
+        double[] m = new double[12];
+        double all = 0;
+        for (int k = at; k < at + 4; k++) {
+            double w = weights[k];
+            if (w <= 0 || ways[bones[k]] == null) continue;
+            all += w;
+            for (int i = 0; i < 12; i++) m[i] += w * ways[bones[k]][i];
+        }
+        for (int i = 0; i < 12; i++) m[i] = all > 0 ? m[i] / all : i % 5 == 0 ? 1 : 0;
+        return m;
     }
 
     static double[] times(double[] a, double[] b) {

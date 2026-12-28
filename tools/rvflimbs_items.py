@@ -61,14 +61,14 @@ def is_there(limb):
     return bool(found)
 
 
-def clothing_xml(name, male='', female='', masks=(), underlay='', texture='', painted=''):
+def clothing_xml(name, male='', female='', masks=(), folder='none', underlay='', texture='', painted=''):
     lines = ['<?xml version="1.0" encoding="utf-8"?>', '<clothingItem>',
              f'\t<m_MaleModel>{male}</m_MaleModel>', f'\t<m_FemaleModel>{female}</m_FemaleModel>',
              f'\t<m_GUID>{guid(name)}</m_GUID>', '\t<m_Static>false</m_Static>',
              '\t<m_AllowRandomHue>false</m_AllowRandomHue>', '\t<m_AllowRandomTint>false</m_AllowRandomTint>',
              '\t<m_AttachBone></m_AttachBone>']
     lines += [f'\t<m_Masks>{part}</m_Masks>' for part in masks]
-    lines.append('\t<m_MasksFolder>none</m_MasksFolder>')
+    lines.append(f'\t<m_MasksFolder>{folder}</m_MasksFolder>')
     if underlay:
         lines.append(f'\t<m_UnderlayMasksFolder>{underlay}</m_UnderlayMasksFolder>')
     if painted:
@@ -113,11 +113,16 @@ def limb_item(limb, side):
 """
 
 
+def hides_under_clothes(piece):
+    return f'media/textures/Clothes/RVFLimbs/Hide/{piece}' if (TEXTURES / 'Hide' / piece).is_dir() else 'none'
+
+
 def write_limb(limb):
     items = []
     for design, piece, side in pieces_of(limb):
         name = f'RVFLimbs_{design}{piece}_{side}'
         clothing_xml(name, masks=[MASK_PARTS[f'{piece}_{side}']] if piece in END_PIECE.values() else [],
+                     folder=hides_under_clothes(f'{design}{piece}'),
                      texture=f'clothes\\rvflimbs\\{picture(limb, side, piece).lower()}',
                      **{sex: f'media\\models_X\\Skinned\\RVFLimbs\\{mesh(who, design, piece, side)}.fbx'
                         for sex, who in (('male', 'Bob'), ('female', 'Kate'))})

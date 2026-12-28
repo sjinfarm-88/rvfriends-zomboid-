@@ -28,7 +28,7 @@ import zombie.core.skinnedmodel.model.jassimp.ProcessedAiSceneParams;
 import zombie.fileSystem.FileTask;
 
 public final class OtherBodies {
-    private static final String MANS_LIMB = "bob_rvflimb", WOMANS_LIMB = "kate_rvflimb", MADE_FOR_OUR_BODY = "~";
+    private static final String MANS_LIMB = "bob_rvflimb", WOMANS_LIMB = "kate_rvflimb", FITTED_BY_THE_BODY_MODEL = "#rvf.";
     private static final EnumSet<AiPostProcessSteps> AS_THE_GAME_READS = EnumSet.of(
             AiPostProcessSteps.FIND_INSTANCES, AiPostProcessSteps.MAKE_LEFT_HANDED, AiPostProcessSteps.LIMIT_BONE_WEIGHTS, AiPostProcessSteps.TRIANGULATE,
             AiPostProcessSteps.OPTIMIZE_MESHES, AiPostProcessSteps.REMOVE_REDUNDANT_MATERIALS, AiPostProcessSteps.JOIN_IDENTICAL_VERTICES);
@@ -69,7 +69,7 @@ public final class OtherBodies {
             wanted.skinnedTo = skeleton == null ? null : skeleton.skinningData;
             Loaded mesh = new Loaded(ProcessedAiScene.process(wanted));
             JAssImpImporter.takeOutTheTrash(scene);
-            SkinnedShape skin = mesh.shape(true).without(partOfDot(), SKIRT_SHEETS);
+            SkinnedShape skin = mesh.shape().without(partOfDot(), SKIRT_SHEETS);
             System.out.println("[RVFLimbs] limbs fit the " + (woman ? "woman" : "man") + " in " + file + " (" + mesh.vertices.numVertices + " corners)");
             return skin;
         } catch (ReflectiveOperationException | IOException | RuntimeException | LinkageError e) {
@@ -82,19 +82,20 @@ public final class OtherBodies {
         if (task == null || scene == null || ModelManager.noOpenGL) return;
         String name = null;
         try {
-            name = nameOf(task);
-            if (name == null || name.contains(MADE_FOR_OUR_BODY) || !name.startsWith(MANS_LIMB) && !name.startsWith(WOMANS_LIMB)) return;
+            String path = pathOf(task);
+            if (path == null || path.contains(FITTED_BY_THE_BODY_MODEL)) return;
+            name = path.substring(path.lastIndexOf('/') + 1).split("[.|]")[0];
+            if (!name.startsWith(MANS_LIMB) && !name.startsWith(WOMANS_LIMB)) return;
             fit(name, scene, ((FileTask) task).getErrorMessage());
         } catch (ReflectiveOperationException | IOException | RuntimeException | LinkageError e) {
             System.out.println("[RVFLimbs] " + name + " stays as it is: " + e);
         }
     }
 
-    private static String nameOf(Object task) throws ReflectiveOperationException {
+    private static String pathOf(Object task) throws ReflectiveOperationException {
         ModelMesh mesh = (ModelMesh) open(task.getClass(), "mesh").get(task);
         if (mesh == null || mesh.getPath() == null || mesh.getPath().getPath() == null) return null;
-        String path = mesh.getPath().getPath().replace('\\', '/').toLowerCase(Locale.ROOT);
-        return path.substring(path.lastIndexOf('/') + 1).split("[.|]")[0];
+        return mesh.getPath().getPath().replace('\\', '/').toLowerCase(Locale.ROOT);
     }
 
     private static void fit(String name, Object scene, String file) throws ReflectiveOperationException, IOException {
@@ -104,7 +105,7 @@ public final class OtherBodies {
         if (skin == null) throw new IllegalStateException("no body to fit it to");
         Loaded mesh = new Loaded(scene);
         long start = System.nanoTime();
-        LimbFit.Fitted placed = LimbFit.read(Files.readAllBytes(fits), Files.readAllBytes(feel)).on(mesh.shape(false), skin, Character.toUpperCase(name.charAt(name.length() - 1)));
+        LimbFit.Fitted placed = LimbFit.read(Files.readAllBytes(fits), Files.readAllBytes(feel)).on(mesh.shape(), skin, Character.toUpperCase(name.charAt(name.length() - 1)));
         if (placed == null) throw new IllegalStateException("its points are not those of its tables, or the skeletons differ");
         mesh.place(placed);
         System.out.println("[RVFLimbs] fitted " + name + " to the loaded body, " + (System.nanoTime() - start) / 1_000_000 + " ms");
@@ -146,11 +147,11 @@ public final class OtherBodies {
             return m.m00 == 1 && m.m11 == 1 && m.m22 == 1 && m.m03 == 0 && m.m13 == 0 && m.m23 == 0;
         }
 
-        SkinnedShape shape(boolean whole) {
-            float[] shares = whole ? read(VertexType.BlendWeightArray, 4) : null, bones = whole ? read(VertexType.BlendIndexArray, 4) : null;
-            int[] boneOf = whole ? new int[bones.length] : null;
-            for (int i = 0; whole && i < boneOf.length; i++) boneOf[i] = (int) bones[i];
-            return new SkinnedShape(read(VertexType.VertexArray, 3), whole ? read(VertexType.TextureCoordArray, 2) : null, triangles, shares, boneOf, names, toBone);
+        SkinnedShape shape() {
+            float[] bones = read(VertexType.BlendIndexArray, 4);
+            int[] boneOf = new int[bones.length];
+            for (int i = 0; i < boneOf.length; i++) boneOf[i] = (int) bones[i];
+            return new SkinnedShape(read(VertexType.VertexArray, 3), read(VertexType.TextureCoordArray, 2), triangles, read(VertexType.BlendWeightArray, 4), boneOf, names, toBone);
         }
 
         private float[] read(VertexType what, int size) {
