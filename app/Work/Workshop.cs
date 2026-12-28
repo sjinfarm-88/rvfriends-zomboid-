@@ -14,7 +14,7 @@ sealed class WorkshopItem
 
 static class Workshop
 {
-    const int ItemsPerQuestion = 100, QuestionsAtOnce = 5, PatienceSeconds = 30, ClocksAgreeWithinSeconds = 60;
+    const int ItemsPerQuestion = 100, QuestionsAtOnce = 10, PatienceSeconds = 30, ClocksAgreeWithinSeconds = 60;
     static readonly DateTime UnixStart = new(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
     static readonly string Address = Environment.GetEnvironmentVariable("RVF_WORKSHOP") is { Length: > 0 } other ? other : "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/";
     static readonly Lazy<HttpClient> Client = new(() =>
