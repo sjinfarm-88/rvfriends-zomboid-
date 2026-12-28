@@ -97,7 +97,7 @@ sealed partial class Screens
             Taskbar = System.Windows.Shell.TaskbarItemProgressState.Indeterminate,
             Body = () => Page(title,
                 Ui.Soft(isSlow ? "The game is closed, but its server didn't end. Give it a few more minutes. If this stays, restart the PC and host again: the app doesn't end a server that may still be saving." : "The game is closed, and its server needs a moment longer to save. The rest goes by itself."),
-                Ui.Actions(Ui.Plain("_Don't host now", flow.CancelHosting))),
+                Ui.Actions(Ui.Plain("Don't host no_w", flow.CancelHosting))),
         });
     }
 
