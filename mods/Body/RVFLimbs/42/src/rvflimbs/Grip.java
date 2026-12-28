@@ -1,6 +1,7 @@
 package rvflimbs;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import org.joml.Matrix4f;
@@ -9,6 +10,7 @@ import org.joml.Vector3f;
 import zombie.characters.IsoPlayer;
 import zombie.core.math.PZMath;
 import zombie.core.skinnedmodel.animation.AnimationPlayer;
+import zombie.core.skinnedmodel.model.ModelInstance;
 import zombie.inventory.types.HandWeapon;
 
 /** The game uses a weapon with the right hand only. With the right arm lost, the left hand holds it as the right one would, grips an aimed gun on its line of fire and moves as the right arm's mirror image for the rest. */
@@ -18,6 +20,8 @@ public final class Grip {
     private static final String[] RELOADING = { "isLoading", "isUnloading", "isRacking" };
     private static final float SECONDS_TO_GRIP = 0.15f, STRAIGHTEST = 0.999f, MOST_BENT = 1.01f, TINY = 1.0E-5f;
     private static final Map<AnimationPlayer, Hold> holds = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static final Map<AnimationPlayer, Map<Integer, Matrix4f>> gamesOwn = Collections.synchronizedMap(new WeakHashMap<>());
 
     private enum Use { NONE, CARRIED, AIMED, MIRRORED }
 
@@ -38,20 +42,30 @@ public final class Grip {
 
     public static void pose(AnimationPlayer skeleton) {
         if (skeleton.parentPlayer != null || !(skeleton.getIsoGameCharacter() instanceof IsoPlayer player)) return;
-        Use use = useOf(player);
-        if (use != Use.NONE && !GUN_LEFT.equals(Held.bone(player.getModelInstance(), GUN_RIGHT))) use = Use.NONE;
-        if (use == Use.NONE && holds.isEmpty()) return;
+        ModelInstance held = Held.weaponInLeft(player);
+        if (held == null && holds.isEmpty()) return;
+        Use use = held == null ? Use.NONE : useOf(player);
         Hold hold = holds.getOrDefault(skeleton, LET_GO).towards(use, skeleton.getBoneTransformsTimeDelta() / SECONDS_TO_GRIP);
-        if (hold.equals(LET_GO)) {
-            holds.remove(skeleton);
-            return;
-        }
-        holds.put(skeleton, hold);
-        LeftArm arm = new LeftArm(skeleton);
+        if (hold.equals(LET_GO)) holds.remove(skeleton);
+        else holds.put(skeleton, hold);
+        LeftArm arm = new LeftArm(skeleton, held);
         if (!arm.isWhole()) return;
+        gamesOwn.put(skeleton, arm.locals());
+        arm.takeOver(Held.placeInHand(held, true));
+        if (hold.equals(LET_GO)) return;
         arm.closeHand(hold.held);
         if (hold.mirrored > 0) arm.mirrorRightArm(hold.mirrored);
         if (hold.aimed > 0) arm.reachForGun(hold.aimed);
+    }
+
+    // Forced by the game: it mixes the bones of the last frame into the next one, so a pose left in them would add up.
+    public static void giveBack(AnimationPlayer skeleton) {
+        Map<Integer, Matrix4f> own = gamesOwn.isEmpty() ? null : gamesOwn.remove(skeleton);
+        if (own != null && !skeleton.isBoneTransformsNeedFirstFrame()) own.forEach((bone, local) -> put(skeleton, bone, local));
+    }
+
+    private static void put(AnimationPlayer skeleton, int bone, Matrix4f local) {
+        skeleton.boneTransforms[bone].set(PZMath.convertMatrix(local.transpose(), new org.lwjgl.util.vector.Matrix4f()));
     }
 
     private static Use useOf(IsoPlayer player) {
@@ -65,9 +79,11 @@ public final class Grip {
     private static final class LeftArm {
         private final AnimationPlayer skeleton;
         private final int upperArm, forearm, hand, weapon;
+        private final Matrix4f inRightHand;
 
-        LeftArm(AnimationPlayer skeleton) {
+        LeftArm(AnimationPlayer skeleton, ModelInstance held) {
             this.skeleton = skeleton;
+            inRightHand = Held.placeInHand(held, false);
             upperArm = bone(LEFT + "UpperArm");
             forearm = bone(LEFT + "Forearm");
             hand = bone(LEFT + "Hand");
@@ -79,6 +95,25 @@ public final class Grip {
             return weapon >= 0 && bone(GUN_RIGHT) >= 0;
         }
 
+        Map<Integer, Matrix4f> locals() {
+            Map<Integer, Matrix4f> out = new HashMap<>();
+            for (String part : ARM) out.put(bone(LEFT + part), local(bone(LEFT + part)));
+            out.put(weapon, local(weapon));
+            return out;
+        }
+
+        void takeOver(Matrix4f inLeftHand) {
+            put(weapon, local(weapon).mul(inLeftHand).mul(new Matrix4f(inRightHand).invert()));
+        }
+
+        private Matrix4f drawn(int bone) {
+            return model(bone).mul(inRightHand);
+        }
+
+        private void hold(Matrix4f held) {
+            put(weapon, model(parent(weapon)).invert().mul(model(hand)).mul(held).mul(new Matrix4f(inRightHand).invert()));
+        }
+
         void mirrorRightArm(float grip) {
             holdMirrored(ARM, grip);
         }
@@ -88,17 +123,17 @@ public final class Grip {
         }
 
         private void holdMirrored(String[] parts, float grip) {
-            Matrix4f heldNow = model(hand).invert().mul(model(weapon));
+            Matrix4f heldNow = model(hand).invert().mul(drawn(weapon));
             for (String part : parts) turn(bone(LEFT + part), mirroredLocal(part), grip);
-            Matrix4f held = new Matrix4f().scaling(1, -1, 1).mul(model(bone(RIGHT + "Hand")).invert()).mul(model(bone(GUN_RIGHT))).scale(-1, 1, 1);
-            put(weapon, model(parent(weapon)).invert().mul(model(hand)).mul(between(heldNow, held, grip)));
+            Matrix4f held = new Matrix4f().scaling(1, -1, 1).mul(model(bone(RIGHT + "Hand")).invert()).mul(drawn(bone(GUN_RIGHT))).scale(-1, 1, 1);
+            hold(between(heldNow, held, grip));
         }
 
         void reachForGun(float grip) {
-            Matrix4f gun = model(bone(GUN_RIGHT));
+            Matrix4f gun = drawn(bone(GUN_RIGHT));
             Matrix4f mirror = new Matrix4f(gun).scale(-1, 1, 1).mul(new Matrix4f(gun).invert());
             Matrix4f mirroredUpper = mirrored(mirror, "UpperArm"), mirroredFore = mirrored(mirror, "Forearm"), mirroredHand = mirrored(mirror, "Hand");
-            Matrix4f heldNow = model(hand).invert().mul(model(weapon));
+            Matrix4f heldNow = model(hand).invert().mul(drawn(weapon));
 
             Vector3f shoulder = model(upperArm).getTranslation(new Vector3f());
             Vector3f toElbow = local(forearm).getTranslation(new Vector3f()), toHand = local(hand).getTranslation(new Vector3f());
@@ -114,8 +149,7 @@ public final class Grip {
             turn(forearm, new Matrix4f(newUpper).invert().mul(newFore), grip);
             turn(hand, new Matrix4f(newFore).invert().mul(newHand), grip);
             for (String finger : FINGERS) turn(bone(LEFT + finger), mirroredLocal(finger), grip);
-            Matrix4f held = between(heldNow, newHand.invert().mul(newGun), grip);
-            put(weapon, model(parent(weapon)).invert().mul(model(hand)).mul(held));
+            hold(between(heldNow, newHand.invert().mul(newGun), grip));
         }
 
         // Forced by the game: the bones of the left arm are those of the right one in a mirror, each with its y axis turned round.
@@ -184,7 +218,7 @@ public final class Grip {
         }
 
         private void put(int bone, Matrix4f local) {
-            skeleton.boneTransforms[bone].set(PZMath.convertMatrix(local.transpose(), new org.lwjgl.util.vector.Matrix4f()));
+            Grip.put(skeleton, bone, local);
         }
 
         private static Matrix4f fromGame(org.lwjgl.util.vector.Matrix4f rows) {

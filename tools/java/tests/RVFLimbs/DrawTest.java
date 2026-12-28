@@ -22,11 +22,14 @@ import zombie.core.skinnedmodel.visual.ItemVisual;
 import zombie.core.skinnedmodel.visual.ItemVisuals;
 import zombie.inventory.InventoryItem;
 import zombie.inventory.types.HandWeapon;
+import zombie.iso.Vector3;
 import zombie.scripting.ScriptBucketCollection;
 import zombie.scripting.ScriptManager;
 import zombie.scripting.objects.Item;
 import zombie.scripting.objects.ItemBodyLocation;
 import zombie.scripting.objects.ItemReplacement;
+import zombie.scripting.objects.ModelAttachment;
+import zombie.scripting.objects.ModelScript;
 
 /** Drives the game's own drawing methods, so it fails on the plain game and passes on classes patched by PatchApplyCheck. */
 public class DrawTest {
@@ -44,11 +47,15 @@ public class DrawTest {
     private static final int[] ARM_PARENTS = { -1, 0, 1, 2, 3, 4, 5, 6, 6, 2, 9, 10, 11, 12, 12, 1, 1 };
     private static final float NEAR = 1.0E-4f;
 
+    private static final float[] PISTOL_IN_LEFT = { -0.0338f, 0.0424f, 0, 90.0008f, 1.1964f, -90.0396f };
+    private static float[][] turnsPerHand = { null, PISTOL_IN_LEFT };
+
     private static Set<String> aiming = Set.of();
     private static HandWeapon pistol;
     private static float away, seconds = 1;
     private static int failed, passed;
-    private static AnimationPlayer skeleton;
+    private static AnimationPlayer skeleton, posedPlayer;
+    private static org.joml.Matrix4f[] gamesPose;
     private static Model body, gloveModel, gun;
 
     public static void main(String[] args) throws Exception {
@@ -131,6 +138,14 @@ public class DrawTest {
         away = 0;
         seconds = 0.05f;
         same(gripped("StumpArm_R"), "on the way", "the hand takes the pistol in a moment, not in one jump");
+        seconds = 1;
+        turnsPerHand = new float[][] { null, null };
+        same(gripped("StumpArm_R"), "gun on its line, left hand grips it", "a weapon whose file says nothing about hands is aimed the same");
+        turnsPerHand = new float[][] { { 0.01f, 0.02f, 0, 0, 90, 0 }, PISTOL_IN_LEFT };
+        same(gripped("StumpArm_R"), "gun on its line, left hand grips it", "so is one with an entry for each hand");
+        twoHanded(true);
+        aiming = inUse("");
+        same(gripped("StumpArm_R"), "as the game has it", "and at rest a two-handed one with both entries stays as the game has it");
         System.out.println("=== draw: " + passed + " passed, " + failed + " failed ===");
         System.exit(failed == 0 ? 0 : 1);
     }
@@ -218,8 +233,7 @@ public class DrawTest {
         return String.join(" ", out);
     }
 
-    private static String held(String bone, String... ours) throws Exception {
-        ModelInstance root = wearing(ours);
+    private static void loadGun() throws Exception {
         Field map = ModelManager.class.getDeclaredField("modelMap");
         map.setAccessible(true);
         Method key = ModelManager.class.getDeclaredMethod("createModelKey", String.class, String.class, boolean.class, String.class);
@@ -227,7 +241,49 @@ public class DrawTest {
         @SuppressWarnings("unchecked")
         Map<String, Model> models = (Map<String, Model>) map.get(ModelManager.instance);
         models.put((String) key.invoke(ModelManager.instance, GUN, GUN, true, null), gun);
-        String world = ModelManager.instance.newStaticInstance(new ModelManager.ModelSlot(0, root, null), GUN, GUN, bone, null).parentBoneName;
+    }
+
+    private static ModelInstance heldModel(ModelInstance root, String bone) {
+        return ModelManager.instance.newStaticInstance(new ModelManager.ModelSlot(0, root, root.character), GUN, GUN, bone, null);
+    }
+
+    private static ModelScript weaponFile(float[]... turnsPerHand) {
+        ModelScript file = new ModelScript();
+        for (int hand = 0; hand < turnsPerHand.length; hand++) {
+            float[] t = turnsPerHand[hand];
+            if (t == null) continue;
+            ModelAttachment entry = new ModelAttachment("Bip01_Prop" + (hand + 1));
+            entry.getOffset().set(t[0], t[1], t[2]);
+            entry.getRotate().set(t[3], t[4], t[5]);
+            file.addAttachment(entry);
+        }
+        return file;
+    }
+
+    private static org.joml.Matrix4f drawn(ModelInstance root, ModelInstance weapon) {
+        AnimatedModelInstanceRenderData whole = new AnimatedModelInstanceRenderData(), piece = new AnimatedModelInstanceRenderData();
+        whole.modelInstance = root;
+        whole.xfrm.identity();
+        piece.modelInstance = weapon;
+        piece.transformToParent(whole);
+        return new org.joml.Matrix4f(piece.xfrm).transpose();
+    }
+
+    private static boolean flashesAtTheMuzzle(ModelInstance weapon, org.joml.Matrix4f drawn) {
+        ModelAttachment muzzle = new ModelAttachment("muzzle"), hand = weapon.modelScript.getAttachmentById("Bip01_Prop1");
+        muzzle.getOffset().set(0, 0.1443f, -0.0279f);
+        org.joml.Matrix4f bone = hand == null ? drawn : new org.joml.Matrix4f(drawn).mul(weapon.getAttachmentMatrix(hand, new org.joml.Matrix4f()).invert());
+        org.joml.Vector3f tip = bone.transformPosition(new org.joml.Vector3f(muzzle.getOffset()));
+        Vector3 flash = new Vector3(), way = new Vector3(), wanted = new Vector3(tip.x, tip.y, tip.z);
+        weapon.getAttachmentWorldPosition(muzzle, 0, flash, way);
+        Model.vectorToWorldCoords(0, 0, 0, 0, wanted);
+        return Math.abs(flash.x - wanted.x) + Math.abs(flash.y - wanted.y) + Math.abs(flash.z - wanted.z) < NEAR;
+    }
+
+    private static String held(String bone, String... ours) throws Exception {
+        ModelInstance root = wearing(ours);
+        loadGun();
+        String world = heldModel(root, bone).parentBoneName;
 
         AnimatedModel preview = bare(AnimatedModel.class);
         Field shown = AnimatedModel.class.getDeclaredField("modelInstance");
@@ -291,6 +347,23 @@ public class DrawTest {
     }
 
     private static String gripped(String... ours) throws Exception {
+        String seen = posed(ours);
+        Field first = AnimationPlayer.class.getDeclaredField("boneTransformsNeedFirstFrame");
+        first.setAccessible(true);
+        first.setBoolean(posedPlayer, false);
+        Method nextFrame = AnimationPlayer.class.getDeclaredMethod("updateMultiTrackBoneTransforms", float.class);
+        nextFrame.setAccessible(true);
+        nextFrame.invoke(posedPlayer, seconds);
+        for (int i = 0; i < ARM_BONES.length; i++)
+            if (!local(posedPlayer, i).equals(gamesPose[i], NEAR)) return seen + ", but the next frame is mixed with our " + ARM_BONES[i];
+        return seen;
+    }
+
+    private static org.joml.Matrix4f local(AnimationPlayer player, int bone) {
+        return PZMath.convertMatrix(player.getBoneTransform(bone, new Matrix4f()), new org.joml.Matrix4f());
+    }
+
+    private static String posed(String... ours) throws Exception {
         AnimationPlayer player = AnimationPlayer.alloc(model(ARM_BONES, ARM_PARENTS, false));
         float[] shoulderR = { -0.1f, 0.75f, 0 }, elbowR = { -0.13f, 0.68f, 0.11f }, wristR = { -0.03f, 0.72f, 0.2f }, tipR = { 0, 0.72f, 0.26f };
         float[] shoulderL = { 0.1f, 0.75f, 0 }, elbowL = { 0.13f, 0.67f, 0.1f }, wristL = { 0.05f, 0.7f, 0.2f }, tipL = { 0.03f, 0.7f, 0.26f };
@@ -304,11 +377,20 @@ public class DrawTest {
             Matrix4f parent = ARM_PARENTS[i] < 0 ? still : pose[ARM_PARENTS[i]];
             player.boneTransforms[i].set(Matrix4f.mul(pose[i], Matrix4f.invert(parent, null), null));
         }
+        posedPlayer = player;
+        gamesPose = new org.joml.Matrix4f[pose.length];
+        for (int i = 0; i < pose.length; i++) gamesPose[i] = local(player, i);
         Field delta = AnimationPlayer.class.getDeclaredField("boneTransformsTimeDelta");
         delta.setAccessible(true);
         delta.setFloat(player, seconds);
-        Holder wearer = (Holder) wearing(ours).character;
-        wearer.body = wearing(ours);
+        ModelInstance root = wearing(ours);
+        Holder wearer = (Holder) root.character;
+        wearer.body = root;
+        root.animPlayer = player;
+        loadGun();
+        ModelInstance weapon = heldModel(root, "Bip01_Prop1");
+        weapon.modelScript = weaponFile(turnsPerHand);
+        wearer.primaryHandModel = weapon;
         player.setIsoGameCharacter(wearer);
         for (String step : new String[] { "applyBoneReParenting", "updateModelTransforms" }) {
             Method run = AnimationPlayer.class.getDeclaredMethod(step);
@@ -324,11 +406,12 @@ public class DrawTest {
         }
         float upper = distance(player, "Bip01_L_UpperArm", "Bip01_L_Forearm"), fore = distance(player, "Bip01_L_Forearm", "Bip01_L_Hand");
         if (Math.abs(upper - apart(shoulderL, elbowL)) > NEAR || Math.abs(fore - apart(elbowL, wristL)) > NEAR) return "the arm changed its length";
-        if (isMirrored(player)) return "mirror image of the right arm";
+        org.joml.Matrix4f held = drawn(root, weapon), aimed = placed(player, "Bip01_Prop1").mul(entry(0)), stray = PZMath.convertMatrix(pose[pose.length - 1], new org.joml.Matrix4f()).transpose().mul(entry(1));
+        if (!flashesAtTheMuzzle(weapon, held)) return "the shot flashes beside the muzzle";
+        if (isMirrored(player, held)) return "mirror image of the right arm";
         if (!new org.joml.Vector3f(shoulderL).equals(placed(player, "Bip01_L_UpperArm").getTranslation(new org.joml.Vector3f()), NEAR)) return "the shoulder moved";
-        org.joml.Matrix4f stray = PZMath.convertMatrix(pose[pose.length - 1], new org.joml.Matrix4f()).transpose(), held = placed(player, "Bip01_Prop2"), aimed = placed(player, "Bip01_Prop1");
-        if (held.equals(stray, NEAR)) return "as the game has it";
-        if (!heldLikeTheRightHand(player)) return "on the way";
+        if (held.equals(stray, NEAR) || held.equals(aimed, NEAR) && !weapon.parentBoneName.equals("Bip01_Prop2")) return "as the game has it";
+        if (!heldLikeTheRightHand(player, held)) return "on the way";
         int leftHand = List.of(ARM_BONES).indexOf("Bip01_L_Hand");
         if (placed(player, "Bip01_L_Hand").equals(PZMath.convertMatrix(pose[leftHand], new org.joml.Matrix4f()).transpose(), NEAR)) return "held by its grip";
         org.joml.Vector3f wrist = placed(player, "Bip01_L_Hand").getTranslation(new org.joml.Vector3f()), elbow = placed(player, "Bip01_L_Forearm").getTranslation(new org.joml.Vector3f());
@@ -337,10 +420,16 @@ public class DrawTest {
         return (turned ? "gun turned" : held.equals(aimed, NEAR) ? "gun on its line" : "gun moved to the hand") + ", left hand grips it";
     }
 
-    private static boolean heldLikeTheRightHand(AnimationPlayer player) {
-        org.joml.Matrix4f right = placed(player, "Bip01_Prop1").invert().mul(placed(player, "Bip01_R_Hand"));
+    private static org.joml.Matrix4f entry(int hand) {
+        float[] t = turnsPerHand[hand];
+        if (t == null) return new org.joml.Matrix4f();
+        return new org.joml.Matrix4f().translation(t[0], t[1], t[2]).rotateXYZ((float) Math.toRadians(t[3]), (float) Math.toRadians(t[4]), (float) Math.toRadians(t[5]));
+    }
+
+    private static boolean heldLikeTheRightHand(AnimationPlayer player, org.joml.Matrix4f held) {
+        org.joml.Matrix4f right = placed(player, "Bip01_Prop1").mul(entry(0)).invert().mul(placed(player, "Bip01_R_Hand"));
         org.joml.Matrix4f mirrored = new org.joml.Matrix4f().scaling(-1, 1, 1).mul(right).scale(1, -1, 1);
-        return placed(player, "Bip01_Prop2").invert().mul(placed(player, "Bip01_L_Hand")).equals(mirrored, NEAR);
+        return new org.joml.Matrix4f(held).invert().mul(placed(player, "Bip01_L_Hand")).equals(mirrored, NEAR);
     }
 
     private static org.joml.Vector3f elbowSide(float[] shoulder, float[] elbow, org.joml.Vector3f wrist) {
@@ -348,7 +437,7 @@ public class DrawTest {
         return way.cross(new org.joml.Vector3f(elbow).sub(shoulder[0], shoulder[1], shoulder[2])).normalize();
     }
 
-    private static boolean isMirrored(AnimationPlayer player) {
+    private static boolean isMirrored(AnimationPlayer player, org.joml.Matrix4f held) {
         org.joml.Matrix4f chest = placed(player, "Bip01_Neck");
         org.joml.Matrix4f mirror = new org.joml.Matrix4f(chest).scale(1, -1, 1).mul(chest.invert());
         for (String bone : ARM_BONES) {
@@ -356,7 +445,7 @@ public class DrawTest {
             org.joml.Matrix4f wanted = new org.joml.Matrix4f(mirror).mul(placed(player, bone)).scale(1, -1, 1), got = placed(player, bone.replace("_R_", "_L_"));
             if (!got.setTranslation(0, 0, 0).equals(wanted.setTranslation(0, 0, 0), NEAR)) return false;
         }
-        return heldLikeTheRightHand(player);
+        return heldLikeTheRightHand(player, held);
     }
 
     private static float distance(AnimationPlayer player, String a, String b) {
