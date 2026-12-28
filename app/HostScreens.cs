@@ -133,9 +133,10 @@ sealed partial class Screens
                 shell.ShowAlone(CornerSign.Plate(HostWatch.SignTitle(HostNews.Read(DemoHost.News).Mods.Take(1).ToList()), HostWatch.SignText, HostWatch.SignEnd(true)));
                 break;
             case "hostloader": HostNeedsLoader(); break;
-            case "hostworld":
+            case "hostworld" or "hostworldopen":
                 Ready();
                 shell.World.View = DemoHost.World;
+                shell.World.View.IsInUse = name == "hostworldopen";
                 shell.Open(RVFriends.Page.World);
                 break;
             case "hostgoback": AskToGoBack(DemoHost.World.Copies[4], DemoHost.World); break;

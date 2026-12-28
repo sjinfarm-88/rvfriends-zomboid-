@@ -37,7 +37,8 @@ sealed class WorldPage
         foreach (var copy in View.Copies)
         {
             var words = Words(Title(copy.SavedAt), About(copy));
-            yield return Ui.Sides(words, copy == now ? Ui.Tag("Now") : View.IsInUse ? null : Ui.Small("Put back", () => shell.Flow.AskToGoBack(copy)).Named("Put back " + Title(copy.SavedAt)));
+            if (copy != now && View.IsInUse) yield return words;
+            else yield return Ui.Sides(words, copy == now ? Ui.Tag("Now") : Ui.Small("Put back", () => shell.Flow.AskToGoBack(copy)).Named("Put back " + Title(copy.SavedAt)));
         }
     }
 
