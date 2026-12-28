@@ -10,9 +10,13 @@ Events = setmetatable({}, { __index = function(t, k)
 end })
 local function fire(name, ...) for _, f in ipairs(handlers[name] or {}) do f(...) end end
 
-local now, sent, sounds, stopped, crafted, queued, slices = 1000, {}, {}, 0, 0, {}, {}
+local inGame = false
+local now, sent, sounds, stopped, crafted, queued, slices = 1000000, {}, {}, 0, 0, {}, {}
 function getTimestampMs() return now end
-function sendClientCommand(_, module, command, args) sent[#sent + 1] = command == "hello" and "hello" or args.on end
+-- Forced by the game: it passes messages on to a server only from the first frame of play on (LuaManager.sendClientCommand asks GameClient.ingame).
+function sendClientCommand(_, module, command, args)
+    if inGame then sent[#sent + 1] = command == "hello" and "hello" or args.on end
+end
 function getSoundManager() return { playUISound = function(_, n) sounds[#sounds + 1] = n; return #sounds end, stopUISound = function() stopped = stopped + 1 end } end
 function getText(k) return k end
 function getTexture(k) return k end
@@ -59,16 +63,31 @@ end
 dofile(ROOT .. "client/RVFSeatBelts_Client.lua")
 require = real
 local T = RVFSeatBelts.Client
-local function serverSays(seatNumber) fire("OnServerCommand", "RVFSeatBelts", "belt", { seat = seatNumber }) end
+-- Forced by the game: it sends an empty table as no table at all (GameServer.sendServerCommand).
+local function serverSays(seatNumber) fire("OnServerCommand", "RVFSeatBelts", "belt", seatNumber and { seat = seatNumber }) end
+local function tick(ms) now = now + (ms or 16); fire("OnTick") end
 fire("OnGameStart")
-check(table.remove(sent) == "hello", "joining asks the server whether the belt is on")
+inGame = true
+tick()
+check(#sent == 1 and sent[1] == "hello", "joining asks the server whether the belt is on")
+tick()
+check(#sent == 1, "not again in every frame")
+tick(4000)
+check(#sent == 2, "but again when no answer comes")
+vehicle, running = car, true
+serverSays(0)
+check(T.worn(player) and not T.lampOn() and not T.promptWanted(), "back in the seat after joining again, the belt is still on")
+tick(4000)
+check(#sent == 2, "the answer ends the asking")
+vehicle, running, sent = nil, false, {}
+serverSays(nil)
+tick()
 
 local function tap(ms)
     fire("OnKeyStartPressed", 48)
     now = now + (ms or 100)
     fire("OnKeyPressed", 48)
 end
-local function tick(ms) now = now + (ms or 16); fire("OnTick") end
 
 tap(); ISEntityUI.OpenHandcraftWindow(player)
 check(crafted == 1 and #sent == 0, "on foot the key opens crafting as always")

@@ -1,3 +1,1 @@
 early RVFBody_Client.lua its thread is mending it
-early RVFSeatBelts_Client.lua its thread is mending it
-empty RVFSeatBelts_Server.lua its thread is mending it
