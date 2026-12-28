@@ -25,6 +25,13 @@ function Read-Port($path) {
     foreach ($wait in 1..300) { if (Read-All $path) { return (Read-All $path) }; Start-Sleep -Milliseconds 200 }
     throw "the program this test talks to had not started after a minute ($path)"
 }
+$arrivedLast = 0
+function Extend-WhileDownloading($until, $seconds) {
+    $arrived = [long](Get-Item -LiteralPath ([IO.Path]::Combine("$env:RVF_BASE", 'download.zip')) -ErrorAction SilentlyContinue).Length
+    if ($arrived -eq $script:arrivedLast) { return $until }
+    $script:arrivedLast = $arrived
+    return (Get-Date).AddSeconds($seconds)
+}
 function Use-BadLine($python, $where, [scriptblock]$run) {
     $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyBefore = Get-ItemProperty -LiteralPath $proxyKey
@@ -281,6 +288,7 @@ namespace RVFTest {
         $waitUntil = (Get-Date).AddSeconds($seconds)
         while ((Get-Date) -lt $waitUntil) {
             Start-Sleep -Milliseconds 500
+            $waitUntil = Extend-WhileDownloading $waitUntil $seconds
             $appIds = @(Get-MarkedApps $mark | ForEach-Object { [int]$_.ProcessId })
             if ($appIds.Count -eq 0) { continue }
             $found.Started = $true
@@ -1955,10 +1963,9 @@ if ($Helper) {
             if ($HelperShots) { $a += @('-Shot', ('"' + $shotDir + '"')) }
             if ($Exe) { $p = Start-Process -FilePath $Exe -ArgumentList $a[5..($a.Count - 1)] -PassThru }
             else { $p = Start-Process -FilePath $ps -ArgumentList $a -PassThru -WindowStyle Hidden }
-            $arrived = 0; $until = (Get-Date).AddMinutes(4)
+            $until = (Get-Date).AddMinutes(4)
             while (-not $p.WaitForExit(2000)) {
-                $zipNow = Get-Item -LiteralPath (Join-Path $tmp 'download.zip') -ErrorAction SilentlyContinue
-                if ($zipNow -and $zipNow.Length -ne $arrived) { $arrived = $zipNow.Length; $until = (Get-Date).AddMinutes(4) }
+                $until = Extend-WhileDownloading $until 240
                 if ((Get-Date) -gt $until) { try { $p.Kill() } catch {}; Bad "${name}: the app did not finish its test run in 4 minutes without a download"; break }
             }
             $lines = @(); if (Test-Path -LiteralPath $out) { $lines = @(Get-Content -LiteralPath $out) }

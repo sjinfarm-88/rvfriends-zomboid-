@@ -215,7 +215,7 @@ if ($ExeStart) {
         $unseen = @(Get-ScreenWindows | Where-Object { $_.ProcId -eq $first.ProcId -and $_.Title -like 'RV Friends*' })
         Check (-not $process.HasExited -and $unseen.Count -eq 0) "closing the window during the setup hides it and the setup carries on (it said: $($worked.Title))"
         $until = (Get-Date).AddSeconds(150)
-        while ((Get-Date) -lt $until -and ("" + (Read-All $exLog)) -notlike '*setup: ended with code*') { Start-Sleep -Seconds 1 }
+        while ((Get-Date) -lt $until -and ("" + (Read-All $exLog)) -notlike '*setup: ended with code*') { Start-Sleep -Seconds 1; $until = Extend-WhileDownloading $until 150 }
         Check (("" + (Read-All $exLog)) -like '*setup: ended with code 3*') 'the setup ran to its end without a window (code 3: no game on this PC)'
         Start-Process -FilePath $exHome
         $back = Wait-AppWindow $exMark "RV Friends - We couldn't find Project Zomboid*" 60
