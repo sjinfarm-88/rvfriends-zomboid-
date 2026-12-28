@@ -75,8 +75,9 @@ sealed class GraphicsPage
 
     public GraphicsLevel? OneDown()
     {
-        Look();
-        return now > GraphicsLevel.Low ? now - 1 : null;
+        if (Demo.On) return GraphicsLevel.Medium;
+        try { return Graphics.Files.OneDown(); }
+        catch (Exception e) when (Graphics.IsExpected(e)) { return null; }
     }
 
     public bool Use(GraphicsLevel level) => Change(files => files.Use(level), $"The game uses {level} from its next start.");

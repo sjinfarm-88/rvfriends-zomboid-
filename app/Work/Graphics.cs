@@ -10,7 +10,7 @@ sealed class GraphicsCard
     public string Name = "";
     public long Bytes;
 
-    public bool IsBuiltIn => Regex.IsMatch(Name, @"(?i)\bIntel\b(?!.*\bArc\b)|Radeon(\(TM\))? (Graphics|Vega|\d{3}M\b)");
+    public bool IsBuiltIn => Regex.IsMatch(Name, @"(?i)\bIntel\b(?!.*\bArc\b.*\b(A\d{3}M?|B[57]\d{2}|Pro [AB]\d{2})\b)|Radeon(\(TM\))? (Graphics|Vega|RX Vega \d+ Graphics|\d{3}M\b)");
     public string Words => Name + (IsBuiltIn ? ", built into the processor" : $", {Math.Round(Bytes / 1073741824.0)} GB");
 }
 
@@ -18,7 +18,9 @@ sealed class GraphicsFiles
 {
     // Forced by Viewpoint: its "Potato", "Low" and "Default" are called Low, Medium and High on its own screen.
     static readonly string[] Presets = { "Potato", "Low", "Default" };
-    const string SetByHand = "Custom";
+    static readonly string[] HeavierPresets = { "High", "Ultra" };
+    const string SetByHand = "Custom", Unset = "Default";
+    static readonly Regex LinesOfAPreset = new(@"(?m)^(graphics\.(?:mode|preset)|packPreset\.default|(?:lod|memory|corpses|pack\.default)\.[^=\r\n]+|floors\.(?:detail\w+|filter)|(?:sprites|models)\.filter|tracers\.quality|rain\.(?:drops|windscreen)|grass\.quality|far\.(?:shell|cell)UploadMb|sound\.(?:spatializer|doppler))=([^\r\n]*)", RegexOptions.Compiled);
     static readonly string[] PresetKeys = { "graphics.preset", "packPreset.default" };
     static readonly (string Key, string Mark)[] Sizes = { ("maxTextureSize", ".rvfriends-model-textures"), ("maxVehicleTextureSize", ".rvfriends-vehicle-textures") };
     // Forced by the game: options.ini counts texture sizes 1 to 4 for 256, 512, 1024 and 2048 pixels.
@@ -29,27 +31,52 @@ sealed class GraphicsFiles
 
     public GraphicsFiles(string zomboid, string noteOfOwn) => (viewpoint, options, own) = (Path.Combine(zomboid, "viewpoint-live.properties"), Path.Combine(zomboid, "options.ini"), noteOfOwn);
 
-    public bool HasOwn => File.Exists(own);
+    public bool HasOwn => Kept() != null;
     public bool GameHasOptions => File.Exists(options);
 
-    static string Read(string file) => File.Exists(file) ? File.ReadAllText(file, EveryByteStays) : "";
+    Dictionary<string, object> Kept()
+    {
+        try { return HostDesk.Parse(Read(own)) is { } note && PresetKeys.Concat(Sizes.Select(s => s.Key)).All(k => note.TryGetValue(k, out var value) && value is null or string) ? note : null; }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return null; }
+    }
+
+    static string Read(string file) => File.Exists(file) ? EveryByteStays.GetString(File.ReadAllBytes(file)) : "";
     static string PatternOf(string key) => $@"(?m)^{Regex.Escape(key)}=([^\r\n]*)";
     static string ValueOf(string text, string key) => Regex.Match(text, PatternOf(key)) is { Success: true } line ? line.Groups[1].Value.Trim() : null;
 
     static string With(string text, string key, string value)
     {
         if (value == null) return Regex.Replace(text, PatternOf(key) + @"\r?\n?", "");
-        if (ValueOf(text, key) != null) return Regex.Replace(text, PatternOf(key), $"{key}={value}");
+        if (ValueOf(text, key) != null) return Regex.Replace(text, PatternOf(key), _ => $"{key}={value}");
         var end = text.Contains("\r\n") || text == "" ? "\r\n" : "\n";
         return text + (text == "" || text.EndsWith("\n") ? "" : end) + $"{key}={value}{end}";
+    }
+
+    static string WithPresetLinesOf(string before, string text)
+    {
+        Dictionary<string, string> LinesIn(string file) => LinesOfAPreset.Matches(file).Cast<Match>().GroupBy(m => m.Groups[1].Value).ToDictionary(g => g.Key, g => g.Last().Groups[2].Value);
+        var wanted = LinesIn(before);
+        return wanted.Keys.Union(LinesIn(text).Keys).Aggregate(text, (now, key) => With(now, key, wanted.TryGetValue(key, out var value) ? value : null));
     }
 
     public GraphicsLevel? Now()
     {
         var (presets, sizes) = (Read(viewpoint), Read(options));
         foreach (GraphicsLevel level in Enum.GetValues(typeof(GraphicsLevel)))
-            if (PresetKeys.All(k => (ValueOf(presets, k) ?? "Default") == Presets[(int)level]) && Sizes.All(s => ValueOf(sizes, s.Key) == SizeOf(level))) return level;
+            if (PresetKeys.All(k => (ValueOf(presets, k) ?? Unset) == Presets[(int)level]) && Sizes.All(s => ValueOf(sizes, s.Key) == SizeOf(level))) return level;
         return null;
+    }
+
+    public GraphicsLevel? OneDown()
+    {
+        var presets = Read(viewpoint);
+        var set = PresetKeys.Select(k => ValueOf(presets, k) ?? Unset).ToList();
+        if (set.Contains(SetByHand)) return GraphicsLevel.Low;
+        if (set.Any(HeavierPresets.Contains)) return GraphicsLevel.High;
+        var heaviest = set.Max(p => Array.IndexOf(Presets, p));
+        if (heaviest > 0) return (GraphicsLevel)(heaviest - 1);
+        var sizes = Read(options);
+        return Sizes.Any(s => int.TryParse(ValueOf(sizes, s.Key), out var size) && size > SmallestSize) ? GraphicsLevel.Low : null;
     }
 
     static string SizeOf(GraphicsLevel level) => $"{SmallestSize + (int)level}";
@@ -81,20 +108,29 @@ sealed class GraphicsFiles
     static void SwapIn(string file, string text)
     {
         var fresh = file + ".rvfriends-new";
-        File.WriteAllText(fresh, text, EveryByteStays);
-        if (File.Exists(file)) File.Replace(fresh, file, null);
-        else File.Move(fresh, file);
+        try
+        {
+            File.WriteAllBytes(fresh, EveryByteStays.GetBytes(text));
+            if (File.Exists(file)) File.Replace(fresh, file, null);
+            else File.Move(fresh, file);
+        }
+        catch (Exception e) when (Graphics.IsExpected(e))
+        {
+            Files.TryDelete(fresh);
+            throw;
+        }
     }
 
     public void PutBack()
     {
-        if (!HasOwn) return;
-        var kept = HostDesk.Parse(Read(own));
-        string Kept(string key) => kept.TryGetValue(key, out var value) ? value as string : null;
-        var setByHand = PresetKeys.Any(k => (Kept(k) ?? "Default") == SetByHand) && File.Exists(own + ".viewpoint");
-        SwapIn(viewpoint, setByHand ? Read(own + ".viewpoint") : PresetKeys.Aggregate(Read(viewpoint), (text, key) => With(text, key, Kept(key) ?? "Default")));
-        if (GameHasOptions) SwapIn(options, Sizes.Aggregate(Read(options), (text, size) => With(text, size.Key, Kept(size.Key))));
-        Files.TryDelete(own, own + ".viewpoint");
+        if (Kept() is not { } kept) return;
+        string Was(string key) => kept.TryGetValue(key, out var value) ? value as string : null;
+        var setByHand = PresetKeys.Any(k => Was(k) == SetByHand) && File.Exists(own + ".viewpoint");
+        SwapIn(viewpoint, setByHand ? WithPresetLinesOf(Read(own + ".viewpoint"), Read(viewpoint)) : PresetKeys.Aggregate(Read(viewpoint), (text, key) => With(text, key, Was(key) ?? Unset)));
+        if (GameHasOptions) SwapIn(options, Sizes.Aggregate(Read(options), (text, size) => With(text, size.Key, Was(size.Key))));
+        Files.TryDelete(own);
+        if (File.Exists(own)) throw new IOException("Your own settings are back, but another program holds our note about them. Press the button once more in a moment.");
+        Files.TryDelete(own + ".viewpoint");
     }
 }
 

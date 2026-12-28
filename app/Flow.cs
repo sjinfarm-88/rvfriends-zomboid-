@@ -48,12 +48,7 @@ sealed partial class Flow
 
     public void Check() => Do(CheckNow);
     public void Repair() => Do(() => SetUp(false));
-    public void Undo() => Do(async () =>
-    {
-        try { Graphics.Files.PutBack(); }
-        catch (Exception e) when (Graphics.IsExpected(e)) { Files.Log("graphics: the own settings couldn't be put back: " + e.Message); }
-        await SetUp(true);
-    });
+    public void Undo() => Do(() => SetUp(true));
     public void Install(bool approveMods) => Do(async () =>
     {
         Files.TryWrite(Places.InBase("approve-java.txt"), approveMods ? "yes" : "no");
@@ -155,9 +150,17 @@ sealed partial class Flow
         await RunSetup(undo, undo ? screens.Undoing : screens.Working);
     }
 
+    static void PutGraphicsBack()
+    {
+        if (Steam.IsGameRunning || HostedServer.IsRunning) return;
+        try { Graphics.Files.PutBack(); }
+        catch (Exception e) when (Graphics.IsExpected(e)) { Files.Log("graphics: the own settings couldn't be put back: " + e.Message); }
+    }
+
     async Task RunSetup(bool undo, Action show)
     {
         show?.Invoke();
+        if (undo) PutGraphicsBack();
         var end = await Run.Run(undo);
         if (undo) { ShowEndOfUndo(end); return; }
         switch (end)

@@ -14,6 +14,15 @@ try {
     Stop-StandIn 'ProjectZomboid64' $hsGame
     Check ((Press-Soon $win.Handle 'Put my own settings back') -and (Wait-Said $win.Handle 'Your own settings are back.' 10) -and (Test-Sizes 4)) 'one press puts the own settings back'
     Save-Screen 'exe-graphics-2-back'
+    Check ((Press-Soon $win.Handle 'Use Low') -and (Wait-Said $win.Handle 'The game uses Low*' 10) -and (Test-Sizes 2)) 'Low once more'
+    Start-Process -FilePath $gpExe -WorkingDirectory $hsGame; Start-Sleep -Seconds 2
+    Check ((Open-Page $win.Handle 'Settings') -and (Press-Soon $win.Handle 'Undo') -and (Press-Soon $win.Handle 'Undo the setup') -and (Wait-Said $win.Handle 'Close Project Zomboid first' 90) -and (Test-Sizes 2)) 'Undo waits while the game runs, and nothing is put back yet, because the game saves its options when it closes'
+    Save-Screen 'exe-graphics-3-undo-waits'
+    Stop-StandIn 'ProjectZomboid64' $hsGame
+    $gpUntil = (Get-Date).AddSeconds(30); while (-not (Test-Sizes 4) -and (Get-Date) -lt $gpUntil) { Start-Sleep -Milliseconds 300 }
+    Check ((Test-Sizes 4) -and (Read-All $gpView) -match '(?m)^graphics\.preset=Default\r?$') 'once it is closed, Undo puts the own graphics settings back'
+    Check ((Wait-Said $win.Handle 'Everything was put back' 120) -and (Test-Sizes 4)) 'and goes on to its end'
+    Save-Screen 'exe-graphics-4-undone'
 } catch { Bad "the check of the page Graphics stopped: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
 finally {
     Close-Case
