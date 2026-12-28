@@ -6,8 +6,8 @@ namespace RVFriends.Work;
 sealed class HostedServer
 {
     public const string UsualName = "RVFriendsSPMP";
-    const int NewestLogBytes = 2 << 20;
-    static readonly Regex Saved = new(@"^\[(\d\d-\d\d-\d\d \d\d:\d\d:\d\d)[^\n]*> Saving finish", RegexOptions.Multiline | RegexOptions.Compiled);
+    const int NewestLogBytes = 16 << 20;
+    static readonly Regex Saved = new(@"^\[(\d\d-\d\d-\d\d \d\d:\d\d:\d\d)[^\]\n]*\] LOG +: General +[^>\n]*> Saving finish\s*$", RegexOptions.Multiline | RegexOptions.Compiled);
 
     public int ProcessId;
     public DateTime Started;

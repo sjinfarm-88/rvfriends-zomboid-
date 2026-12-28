@@ -57,12 +57,10 @@ static class HostWatch
     static void Watch(Process game)
     {
         var folder = Path.GetDirectoryName(game.MainModule.FileName);
-        var watch = new ModWatch();
         var news = HostNews.For(game);
-        var ids = HostedServer.WorkshopItems();
+        var ids = new List<string>();
+        var asked = new Stopwatch();
         HostedServer server = null;
-        Ask(watch, null, ids);
-        var asked = Stopwatch.StartNew();
         while (!game.WaitForExit((int)BetweenLooks.TotalMilliseconds))
         {
             var seen = HostedServer.Of(folder);
@@ -78,19 +76,18 @@ static class HostWatch
             }
             if (server == null || asked.Elapsed < BetweenQuestions) continue;
             asked.Restart();
-            if (Ask(watch, server.Started.ToUniversalTime(), ids) is not { } updated) continue;
-            var fresh = updated.Where(m => !news.Mods.Any(k => k.Title == m.Title && k.At == m.At)).ToList();
-            news.Mods = updated;
-            news.Save();
+            if (Ask(ids) is not { } items) continue;
+            var fresh = news.Learn(server.Started.ToUniversalTime() - Workshop.PcClockAhead, items);
             if (fresh.Count == 0) continue;
+            news.Save();
             Files.Log("watch: updated since the server started: " + string.Join(", ", fresh.Select(m => $"{m.Title} ({m.At:HH:mm})")));
             ShowSign(game, fresh);
         }
     }
 
-    static List<UpdatedMod> Ask(ModWatch watch, DateTime? serverStartedUtc, List<string> ids)
+    static List<WorkshopItem> Ask(List<string> ids)
     {
-        try { return watch.UpdatedSince(serverStartedUtc, Task.Run(() => Workshop.Ask(ids)).GetAwaiter().GetResult()); }
+        try { return Task.Run(() => Workshop.Ask(ids)).GetAwaiter().GetResult(); }
         catch (Exception e) when (Workshop.IsNoAnswer(e))
         {
             Files.Log("watch: the Workshop gave no answer: " + (e.InnerException ?? e).Message);

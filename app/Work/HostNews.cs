@@ -5,25 +5,10 @@ namespace RVFriends.Work;
 
 sealed class UpdatedMod
 {
-    public string Title = "";
+    public string Id = "", Title = "";
     public DateTime At;
-}
 
-sealed class ModWatch
-{
-    readonly Dictionary<string, string> onServer = new();
-
-    public List<UpdatedMod> UpdatedSince(DateTime? serverStartedUtc, IEnumerable<WorkshopItem> now)
-    {
-        var updated = new List<WorkshopItem>();
-        foreach (var item in now)
-        {
-            var isNewFile = onServer.TryGetValue(item.Id, out var content) && content != item.Content;
-            if (isNewFile && item.UpdatedUtc > serverStartedUtc) updated.Add(item);
-            else onServer[item.Id] = item.Content;
-        }
-        return updated.OrderBy(i => i.UpdatedUtc).Select(i => new UpdatedMod { Title = i.Title, At = i.UpdatedUtc.ToLocalTime() }).ToList();
-    }
+    public string Key => $"{Id} {Title} {At:o}";
 }
 
 sealed class HostNews
@@ -36,10 +21,20 @@ sealed class HostNews
 
     public static HostNews For(Process game) => new() { GameProcess = game.Id, GameStarted = game.StartTime.ToString("o") };
 
+    // Forced by the game: whoever joins needs the same time stamp per Workshop item as the server had at its start; files don't count.
+    public List<UpdatedMod> Learn(DateTime serverStartedUtc, IEnumerable<WorkshopItem> now)
+    {
+        var fresh = now.Where(i => i.UpdatedUtc > serverStartedUtc).Select(i => new UpdatedMod { Id = i.Id, Title = i.Title, At = i.UpdatedUtc.ToLocalTime() }).Where(m => Mods.All(k => k.Key != m.Key)).ToList();
+        Mods = Mods.Where(k => fresh.All(m => m.Id != k.Id)).Concat(fresh).OrderBy(m => m.At).ToList();
+        return fresh;
+    }
+
+    public string Keys => string.Join("\n", Mods.Select(m => m.Key));
+
     public void Save()
     {
         if (Mods.Count == 0) Clear();
-        else Files.TryWrite(FilePath, new JavaScriptSerializer().Serialize(new { game = GameProcess, started = GameStarted, mods = Mods.Select(m => new { title = m.Title, at = m.At.ToString("o") }).ToArray() }));
+        else Files.TrySwapIn(FilePath, new JavaScriptSerializer().Serialize(new { game = GameProcess, started = GameStarted, mods = Mods.Select(m => new { id = m.Id, title = m.Title, at = m.At.ToString("o") }).ToArray() }));
     }
 
     public static void Clear() => Files.TryDelete(FilePath);
@@ -63,7 +58,7 @@ sealed class HostNews
         {
             GameProcess = HostDesk.Number(top, "game"),
             GameStarted = HostDesk.Text(top, "started"),
-            Mods = HostDesk.Items(top, "mods").Select(m => new UpdatedMod { Title = HostDesk.Text(m, "title"), At = HostDesk.Time(m, "at") }).ToList(),
+            Mods = HostDesk.Items(top, "mods").Select(m => new UpdatedMod { Id = HostDesk.Text(m, "id"), Title = HostDesk.Text(m, "title"), At = HostDesk.Time(m, "at") }).ToList(),
         };
     }
 }
